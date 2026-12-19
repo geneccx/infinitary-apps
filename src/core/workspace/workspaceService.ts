@@ -688,6 +688,7 @@ export class WorkspaceService {
    */
   private async createDefaultRepo(dir: string, format?: ObjectFormat): Promise<string> {
     if (format && existsSync(join(dir, ".git")))
+      // i18n-exempt: an error's subject, which reaches Error in clearOtherFormat
       await clearOtherFormat(dir, format, "The default workspace here", async (ref, commit) =>
         ref === "refs/heads/main"
           ? (await git(dir, ["rev-list", "--count", commit])) === "1"

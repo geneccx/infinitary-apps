@@ -37,9 +37,9 @@ async function holdsMore(
   dir: string,
   own: (ref: string, commit: string) => Promise<boolean>,
 ): Promise<boolean> {
-  const refs = await git(dir, ["for-each-ref", "--format=%(refname) %(objectname)"]);
+  const refs = await git(dir, ["for-each-ref", "--format=%(refname)%09%(objectname)"]);
   for (const line of refs.split("\n").filter(Boolean)) {
-    const [ref = "", commit = ""] = line.split(" ");
+    const [ref = "", commit = ""] = line.split("\t");
     if (!(await own(ref, commit))) return true;
   }
   const worktrees = await git(dir, ["worktree", "list", "--porcelain"]);

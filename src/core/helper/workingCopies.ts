@@ -511,6 +511,7 @@ export class WorkingCopies {
         await clearOtherFormat(
           dir,
           format,
+          // i18n-exempt: an error's subject, which reaches Error in clearOtherFormat
           "The repository here for this project",
           async () => false,
         );
