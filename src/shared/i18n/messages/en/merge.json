@@ -29,7 +29,7 @@
   "mergeReadingAskNotAllLow": "A direction leaves a change to you unless every risk is rated low.",
   "mergeReadingNoHigh": "A direction merges a change only when no risk is rated high.",
   "mergeReadingNone": "A direction names no risk rating.",
-  "mergeReadingUnclear": "The decision model could not read your direction {id} (“{words}”) for a risk rating. Nothing merges on its own under it until its words change.",
+  "mergeReadingUnclear": "The decision model could not read your direction {id} (“{words}”) for a risk rating. Every merge under it asks you first.",
   "mergeRecheckAsk": "{changes}, and read again at this version, direction {id} leaves this merge to you",
   "mergeRecheckDirectionAdded": "direction {id} was added",
   "mergeRecheckDirectionChanged": "direction {id} changed",

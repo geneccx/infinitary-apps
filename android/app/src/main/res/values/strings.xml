@@ -3264,7 +3264,7 @@
     <string name="mergeReadingAskNotAllLow">A direction leaves a change to you unless every risk is rated low.</string>
     <string name="mergeReadingNoHigh">A direction merges a change only when no risk is rated high.</string>
     <string name="mergeReadingNone">A direction names no risk rating.</string>
-    <string name="mergeReadingUnclear">The decision model could not read your direction %1$s (“%2$s”) for a risk rating. Nothing merges on its own under it until its words change.</string>
+    <string name="mergeReadingUnclear">The decision model could not read your direction %1$s (“%2$s”) for a risk rating. Every merge under it asks you first.</string>
     <string name="mergeRecheckAsk">%1$s, and read again at this version, direction %2$s leaves this merge to you</string>
     <string name="mergeRecheckDirectionAdded">direction %1$s was added</string>
     <string name="mergeRecheckDirectionChanged">direction %1$s changed</string>

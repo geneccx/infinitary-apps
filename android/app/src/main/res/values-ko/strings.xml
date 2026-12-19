@@ -3151,7 +3151,7 @@
     <string name="mergeReadingAskNotAllLow">지침에 따라 모든 위험이 낮음이 아닌 변경은 직접 결정합니다.</string>
     <string name="mergeReadingNoHigh">지침은 높음인 위험이 없을 때만 변경을 병합합니다.</string>
     <string name="mergeReadingNone">지침에 위험 평가가 없습니다.</string>
-    <string name="mergeReadingUnclear">결정 모델이 지침 %1$s(“%2$s”)의 문구에서 위험도 등급을 읽지 못했습니다. 문구가 바뀔 때까지 이 지침에 따라 자동으로 병합되는 것은 없습니다.</string>
+    <string name="mergeReadingUnclear">결정 모델이 지침 %1$s(“%2$s”)의 문구에서 위험도 등급을 읽지 못했습니다. 이 지침에 따른 병합은 먼저 직접 확인을 요청합니다.</string>
     <string name="mergeRecheckAsk">%1$s. 이 버전에서 다시 읽은 결과, 지침 %2$s에 따라 이번 병합은 직접 결정합니다</string>
     <string name="mergeRecheckDirectionAdded">지침 %1$s이(가) 추가되었습니다</string>
     <string name="mergeRecheckDirectionChanged">지침 %1$s이(가) 변경되었습니다</string>

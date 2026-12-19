@@ -29,7 +29,7 @@
   "mergeReadingAskNotAllLow": "指示により、すべてのリスクが低でない変更はあなたが判断します。",
   "mergeReadingNoHigh": "指示は、高のリスクがないときだけ変更をマージします。",
   "mergeReadingNone": "指示はリスク評価を挙げていません。",
-  "mergeReadingUnclear": "判断モデルは指示 {id}（「{words}」）の文面からリスク評価を読み取れませんでした。文面が変わるまで、この指示による自動マージは行われません。",
+  "mergeReadingUnclear": "判断モデルは指示 {id}（「{words}」）の文面からリスク評価を読み取れませんでした。この指示によるマージは、まずあなたに確認します。",
   "mergeRecheckAsk": "{changes}。このバージョンで読み直したところ、指示 {id} により、このマージはあなたが判断します",
   "mergeRecheckDirectionAdded": "指示 {id} が追加されました",
   "mergeRecheckDirectionChanged": "指示 {id} が変更されました",

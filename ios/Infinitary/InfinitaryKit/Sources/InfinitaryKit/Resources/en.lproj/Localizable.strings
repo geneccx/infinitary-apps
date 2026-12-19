@@ -2809,7 +2809,7 @@
 "mergeReadingAskNotAllLow" = "A direction leaves a change to you unless every risk is rated low.";
 "mergeReadingNoHigh" = "A direction merges a change only when no risk is rated high.";
 "mergeReadingNone" = "A direction names no risk rating.";
-"mergeReadingUnclear" = "The decision model could not read your direction %1$@ (“%2$@”) for a risk rating. Nothing merges on its own under it until its words change.";
+"mergeReadingUnclear" = "The decision model could not read your direction %1$@ (“%2$@”) for a risk rating. Every merge under it asks you first.";
 "mergeRecheckAsk" = "%1$@, and read again at this version, direction %2$@ leaves this merge to you";
 "mergeRecheckDirectionAdded" = "direction %1$@ was added";
 "mergeRecheckDirectionChanged" = "direction %1$@ changed";

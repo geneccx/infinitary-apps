@@ -29,7 +29,7 @@
   "mergeReadingAskNotAllLow": "Uma diretriz deixa uma mudança a seu critério, a menos que todos os riscos sejam baixos.",
   "mergeReadingNoHigh": "Uma diretriz mescla uma mudança só quando nenhum risco é alto.",
   "mergeReadingNone": "Uma diretriz não cita nenhuma avaliação de risco.",
-  "mergeReadingUnclear": "O modelo de decisão não conseguiu ler na sua diretriz {id} (“{words}”) uma classificação de risco. Nada é mesclado sozinho por ela até que suas palavras mudem.",
+  "mergeReadingUnclear": "O modelo de decisão não conseguiu ler na sua diretriz {id} (“{words}”) uma classificação de risco. Cada mesclagem por ela pergunta a você primeiro.",
   "mergeRecheckAsk": "{changes}, e ao relê-las nesta versão, sua diretriz {id} deixa esta mesclagem a seu critério",
   "mergeRecheckDirectionAdded": "a diretriz {id} foi adicionada",
   "mergeRecheckDirectionChanged": "a diretriz {id} mudou",

@@ -173,13 +173,6 @@ export type DecisionCaller = {
    * a range; the answers are read as before and the working is not kept.
    */
   working?: string;
-  /**
-   * Ask the adapter again for each question a native model answered with
-   * its abstention, below its floor or as its choice, as a failed call is:
-   * the person's own model reasons over the words where the native model
-   * could not tell. The answer that comes back is the adapter's.
-   */
-  rereadUnsure?: true;
 };
 
 /**

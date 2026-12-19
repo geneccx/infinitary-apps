@@ -402,10 +402,10 @@ describe("DecisionModels", () => {
     );
   });
 
-  // INF-15759: Jev's below-floor abstentions on the merge reading question
-  // were kept as unsure for every direction; the reading asks the person's
-  // own model again where the native model could not tell.
-  describe("a caller that rereads a native unsure", () => {
+  // The person's ruling on the merge readings fix: "drop. don't fallback".
+  // A native model that cannot tell keeps its abstention; only a failed call
+  // reaches the person's own model.
+  it("keeps a native abstention without asking the adapter", async () => {
     const abstaining = model("jev", true, (questions) => ({
       answers: Object.fromEntries(
         Object.keys(questions).map((key) => [
@@ -421,46 +421,16 @@ describe("DecisionModels", () => {
       ),
       usage: [],
     }));
-    const ask = (native: DecisionModel, rereadUnsure: boolean) => {
-      const adapted = answering("adapted", false, "left");
-      const decide = vi.spyOn(adapted, "decide");
-      const answers = serviceWith(adapted, native, NATIVE_SETTINGS).decide(
-        { purpose: "test", use: "kind", ...(rereadUnsure ? { rereadUnsure: true as const } : {}) },
-        { facts: {} },
-        { q: WITH_ABSTAIN },
-        new AbortController().signal,
-      );
-      return { answers, decide };
-    };
-
-    it("asks the adapter again when the native model abstains, and says so on the record", async () => {
-      const { answers, decide } = ask(abstaining, true);
-      expect(await answers).toMatchObject({
-        q: { value: "left", outcome: "answered", source: "adapted/v1" },
-      });
-      expect(decide).toHaveBeenCalledTimes(1);
-      expect((await answers).q?.detail).toBe(
-        "decision model jev could not tell: abstained unsure; answered by adapted:adapted/v1",
-      );
-    });
-
-    it("asks the adapter again when the native model chooses the abstention", async () => {
-      const { answers, decide } = ask(answering("jev", true, "unsure"), true);
-      expect((await answers).q).toMatchObject({ value: "left", source: "adapted/v1" });
-      expect(decide).toHaveBeenCalledTimes(1);
-    });
-
-    it("keeps a native model's other answer without asking the adapter", async () => {
-      const { answers, decide } = ask(answering("jev", true, "right"), true);
-      expect((await answers).q).toMatchObject({ value: "right", source: "jev/v1" });
-      expect(decide).not.toHaveBeenCalled();
-    });
-
-    it("keeps a native abstention for a caller that did not ask to reread", async () => {
-      const { answers, decide } = ask(abstaining, false);
-      expect((await answers).q).toMatchObject({ value: "unsure", outcome: "abstained" });
-      expect(decide).not.toHaveBeenCalled();
-    });
+    const adapted = answering("adapted", false, "left");
+    const decide = vi.spyOn(adapted, "decide");
+    const answers = await serviceWith(adapted, abstaining, NATIVE_SETTINGS).decide(
+      { purpose: "merge-reading", use: "merge" },
+      { facts: {} },
+      { q: WITH_ABSTAIN },
+      new AbortController().signal,
+    );
+    expect(answers.q).toMatchObject({ value: "unsure", outcome: "abstained", source: "jev/v1" });
+    expect(decide).not.toHaveBeenCalled();
   });
 
   it("never throws: a model that does is still an abstention with a reason", async () => {

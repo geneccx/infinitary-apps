@@ -24,7 +24,7 @@ const { values } = parseArgs({
 });
 if (values.help) {
   console.log("pnpm score:merge [--question merge|reading] [--cases <cases.jsonl>] [--split held-out|development|all] [--model <Claude model>] [--decision-model jev] [--concurrency 4] [--out report.json]");
-  console.log("  --decision-model jev  Jev answers first, as in the app, with the Claude model answering where Jev cannot; reads TYPESAFE_API_KEY for this run only");
+  console.log("  --decision-model jev  Jev answers first, as in the app, with the Claude model answering only where a Jev call fails; reads TYPESAFE_API_KEY for this run only");
   process.exit(0);
 }
 if (!isDevObserveEnabled({ isPackaged: detectPackaged({ moduleUrl: import.meta.url, env: process.env }), env: process.env })) {
@@ -60,7 +60,7 @@ try {
   const turns: { prompt: string; reply: string }[] = [];
   const repliesFor = (marker: string) => turns.filter((turn) => turn.prompt.includes(marker)).map((turn) => turn.reply);
   // With Jev the run is the app's own path: the catalog's abstention floor,
-  // and the Claude model answering where Jev fails or, on the reading question, cannot tell.
+  // and the Claude model answering only where a Jev call fails; a Jev abstention stands.
   const settings = nativeKey
     ? { version: 1 as const, answerer: { kind: "native" as const, id: "jev" as const }, egress: { jev: { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION } } }
     : DEFAULT_DECISIONS;
@@ -124,7 +124,7 @@ try {
     return results;
   };
   const fraction = (n: number, d: number) => (d ? n / d : null);
-  // Who answered each case: Jev, or the Claude model where Jev could not.
+  // Who answered each case: Jev, or the Claude model where a Jev call failed.
   const countBy = (sources: (string | undefined)[]) =>
     sources.reduce<Record<string, number>>((counts, source) => ({ ...counts, [source ?? "none"]: (counts[source ?? "none"] ?? 0) + 1 }), {});
   const started = Date.now();
@@ -132,7 +132,7 @@ try {
     const cases = chosen as ReadingCase[];
     const rows = await each(cases, async (row) => {
       const direction = { id: `eval-${row.id}`, text: row.text };
-      const answers = await decisions.decide({ purpose: "merge-reading", taskId: `reading-score-${row.id}`, use: "merge", rereadUnsure: true }, { facts: { direction: JSON.stringify({ id: `d:${direction.id}`, text: direction.text }) } }, { reading: readingQuestion(direction) }, AbortSignal.timeout(MERGE_DECISION_DEADLINE_MS));
+      const answers = await decisions.decide({ purpose: "merge-reading", taskId: `reading-score-${row.id}`, use: "merge" }, { facts: { direction: JSON.stringify({ id: `d:${direction.id}`, text: direction.text }) } }, { reading: readingQuestion(direction) }, AbortSignal.timeout(MERGE_DECISION_DEADLINE_MS));
       const answer = answers.reading;
       const failed = !answer || answer.outcome === "failed";
       const got = failed ? "failed" : (answer.value as RadarReading);

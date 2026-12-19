@@ -127,7 +127,7 @@ it("names the direction whose unclear reading stopped a merge answer, tells the 
 
 it("tells the person which direction cannot be read, by its id and opening words", () => {
   expect(englishOf(unreadableDirectionLine(testsOnly))).toBe(
-    "The decision model could not read your direction d:d-meter-tests (“In meter, a pull request that only adds or repairs tests merges on its own once all checks pass.”) for a risk rating. Nothing merges on its own under it until its words change.",
+    "The decision model could not read your direction d:d-meter-tests (“In meter, a pull request that only adds or repairs tests merges on its own once all checks pass.”) for a risk rating. Every merge under it asks you first.",
   );
   const long = {
     id: "d-long",

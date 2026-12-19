@@ -29,7 +29,7 @@
   "mergeReadingAskNotAllLow": "Theo chỉ dẫn, bạn quyết định thay đổi trừ khi mọi rủi ro đều thấp.",
   "mergeReadingNoHigh": "Chỉ dẫn chỉ hợp nhất thay đổi khi không rủi ro nào cao.",
   "mergeReadingNone": "Chỉ dẫn không nêu mức rủi ro nào.",
-  "mergeReadingUnclear": "Mô hình quyết định không đọc được mức đánh giá rủi ro trong chỉ dẫn {id} của bạn (“{words}”). Không có gì tự hợp nhất theo chỉ dẫn này cho đến khi lời của nó thay đổi.",
+  "mergeReadingUnclear": "Mô hình quyết định không đọc được mức đánh giá rủi ro trong chỉ dẫn {id} của bạn (“{words}”). Mỗi lần hợp nhất theo chỉ dẫn này sẽ hỏi bạn trước.",
   "mergeRecheckAsk": "{changes}, và khi đọc lại ở phiên bản này, theo chỉ dẫn {id}, bạn quyết định lần hợp nhất này",
   "mergeRecheckDirectionAdded": "chỉ dẫn {id} đã được thêm",
   "mergeRecheckDirectionChanged": "chỉ dẫn {id} đã thay đổi",

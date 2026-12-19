@@ -678,27 +678,14 @@ export class DecisionModels {
     if (!native) return this.run(this.options.adapted, caller, state, questions, signal);
 
     const answers = await this.run(native, caller, state, questions, signal);
-    const retry = Object.entries(questions).filter(
-      ([id, question]) =>
-        answers[id]?.outcome === "failed" ||
-        (caller.rereadUnsure && answers[id]?.value === abstentionOf(question)),
-    );
+    const retry = Object.entries(questions).filter(([id]) => answers[id]?.outcome === "failed");
     if (retry.length === 0) return answers;
     // A use turned off during the native request cannot start a new
     // fallback call. A completed request cannot be unsent.
     if (!this.allowsUse(caller.use)) return off();
     // One reason line for the record (report section 6 rule 5): a vendor
     // outage costs one call on the user's own subscription, and says so.
-    // i18n-exempt: ledger detail for investigators, never shown
-    const reasons = [
-      ...new Set(
-        retry.map(([id]) => {
-          const answer = answers[id];
-          if (answer?.outcome !== "failed") return `${answer?.outcome} ${answer?.value}`;
-          return answer.reason ?? "unknown";
-        }),
-      ),
-    ].join(", ");
+    const reasons = [...new Set(retry.map(([id]) => answers[id]?.reason ?? "unknown"))].join(", ");
     const fallback = await this.run(
       this.options.adapted,
       caller,
@@ -710,8 +697,7 @@ export class DecisionModels {
       answers[id] = {
         ...answer,
         detail: [
-          // i18n-exempt: ledger detail for investigators, never shown
-          `decision model ${native.id} ${retry.every(([id]) => answers[id]?.outcome === "failed") ? "failed" : "could not tell"}: ${reasons}`,
+          `decision model ${native.id} failed: ${reasons}`,
           answer.source ? `answered by adapted:${answer.source}` : "no model could answer",
         ].join("; "),
       };

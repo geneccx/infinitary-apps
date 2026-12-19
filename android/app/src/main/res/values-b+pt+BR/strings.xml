@@ -3377,7 +3377,7 @@
     <string name="mergeReadingAskNotAllLow">Uma diretriz deixa uma mudança a seu critério, a menos que todos os riscos sejam baixos.</string>
     <string name="mergeReadingNoHigh">Uma diretriz mescla uma mudança só quando nenhum risco é alto.</string>
     <string name="mergeReadingNone">Uma diretriz não cita nenhuma avaliação de risco.</string>
-    <string name="mergeReadingUnclear">O modelo de decisão não conseguiu ler na sua diretriz %1$s (“%2$s”) uma classificação de risco. Nada é mesclado sozinho por ela até que suas palavras mudem.</string>
+    <string name="mergeReadingUnclear">O modelo de decisão não conseguiu ler na sua diretriz %1$s (“%2$s”) uma classificação de risco. Cada mesclagem por ela pergunta a você primeiro.</string>
     <string name="mergeRecheckAsk">%1$s, e ao relê-las nesta versão, sua diretriz %2$s deixa esta mesclagem a seu critério</string>
     <string name="mergeRecheckDirectionAdded">a diretriz %1$s foi adicionada</string>
     <string name="mergeRecheckDirectionChanged">a diretriz %1$s mudou</string>

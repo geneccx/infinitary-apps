@@ -2757,7 +2757,7 @@
   {"said":{"m":"mergeReadingAskNotAllLow"},"words":"A direction leaves a change to you unless every risk is rated low."},
   {"said":{"m":"mergeReadingNoHigh"},"words":"A direction merges a change only when no risk is rated high."},
   {"said":{"m":"mergeReadingNone"},"words":"A direction names no risk rating."},
-  {"said":{"m":"mergeReadingUnclear","a":{"id":"‹id›","words":"‹words›"}},"words":"The decision model could not read your direction ‹id› (“‹words›”) for a risk rating. Nothing merges on its own under it until its words change."},
+  {"said":{"m":"mergeReadingUnclear","a":{"id":"‹id›","words":"‹words›"}},"words":"The decision model could not read your direction ‹id› (“‹words›”) for a risk rating. Every merge under it asks you first."},
   {"said":{"m":"mergeRecheckAsk","a":{"changes":"‹changes›","id":"‹id›"}},"words":"‹changes›, and read again at this version, direction ‹id› leaves this merge to you"},
   {"said":{"m":"mergeRecheckDirectionAdded","a":{"id":"‹id›"}},"words":"direction ‹id› was added"},
   {"said":{"m":"mergeRecheckDirectionChanged","a":{"id":"‹id›"}},"words":"direction ‹id› changed"},

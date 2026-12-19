@@ -29,7 +29,7 @@
   "mergeReadingAskNotAllLow": "Eine Anweisung überlässt dir eine Änderung, außer jedes Risiko ist niedrig bewertet.",
   "mergeReadingNoHigh": "Eine Anweisung führt eine Änderung nur zusammen, wenn kein Risiko hoch bewertet ist.",
   "mergeReadingNone": "Eine Anweisung nennt keine Risikobewertung.",
-  "mergeReadingUnclear": "Das Entscheidungsmodell konnte deine Anweisung {id} („{words}“) nicht auf eine Risikobewertung hin lesen. Nach ihr wird nichts von selbst zusammengeführt, bis sich ihre Worte ändern.",
+  "mergeReadingUnclear": "Das Entscheidungsmodell konnte deine Anweisung {id} („{words}“) nicht auf eine Risikobewertung hin lesen. Jede Zusammenführung nach ihr fragt dich zuerst.",
   "mergeRecheckAsk": "{changes}, und bei erneutem Lesen dieser Version überlässt dir Anweisung {id} diese Zusammenführung",
   "mergeRecheckDirectionAdded": "Anweisung {id} wurde hinzugefügt",
   "mergeRecheckDirectionChanged": "Anweisung {id} wurde geändert",

@@ -77,12 +77,15 @@ export class MergeReadings {
     private readonly ledger: MergeReadingLedger,
     private readonly now: () => number = Date.now,
     /**
-     * Told once when a direction's words are kept as unsure: the reading is
-     * kept for as long as the words stand, so nothing merges under that
-     * direction until they change, and the person would not know otherwise.
+     * Told once per direction's words when they are kept as unsure, or when
+     * most votes abstained: either way merges under that direction ask, and
+     * the person would not know why otherwise. An abstention keeps nothing,
+     * so it is asked again at each offer; telling once keeps that quiet.
      */
     private readonly onUnreadable?: (direction: MergeDirection) => void,
   ) {}
+
+  private readonly told = new Set<string>();
 
   /** The kept reading of each direction that has one. */
   kept(directions: readonly MergeDirection[]): Record<string, RadarReading> {
@@ -127,12 +130,7 @@ export class MergeReadings {
       Array.from({ length: READING_VOTES }, () =>
         this.models
           .decide(
-            {
-              purpose: "merge-reading",
-              ...(taskId ? { taskId } : {}),
-              use: "merge",
-              rereadUnsure: true,
-            },
+            { purpose: "merge-reading", ...(taskId ? { taskId } : {}), use: "merge" },
             readingState(d),
             { reading: readingQuestion(d) },
             signal,
@@ -150,8 +148,12 @@ export class MergeReadings {
         const given = answers.filter(
           (answer): answer is DecisionAnswer => answer?.outcome === "answered",
         );
+        const abstained = answers.filter((answer) => answer?.outcome === "abstained").length;
         const reading = majority(given.map((answer) => answer.value as RadarReading));
-        if (!reading) return undefined;
+        if (!reading) {
+          if (abstained > READING_VOTES / 2) this.tell(d, key);
+          return undefined;
+        }
         const first = given.find((answer) => answer.value === reading);
         this.ledger.recordMergeReading(
           this.now(),
@@ -159,12 +161,18 @@ export class MergeReadings {
           first?.version ?? READING_QUESTION_VERSION,
           first?.source,
         );
-        if (reading === "unsure") this.onUnreadable?.(d);
+        if (reading === "unsure") this.tell(d, key);
         return reading;
       })
       .catch(() => undefined)
       .finally(() => this.asking.delete(key));
     this.asking.set(key, run);
     return run;
+  }
+
+  private tell(d: MergeDirection, key: string): void {
+    if (this.told.has(key)) return;
+    this.told.add(key);
+    this.onUnreadable?.(d);
   }
 }

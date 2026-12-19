@@ -29,7 +29,7 @@
   "mergeReadingAskNotAllLow": "지침에 따라 모든 위험이 낮음이 아닌 변경은 직접 결정합니다.",
   "mergeReadingNoHigh": "지침은 높음인 위험이 없을 때만 변경을 병합합니다.",
   "mergeReadingNone": "지침에 위험 평가가 없습니다.",
-  "mergeReadingUnclear": "결정 모델이 지침 {id}(“{words}”)의 문구에서 위험도 등급을 읽지 못했습니다. 문구가 바뀔 때까지 이 지침에 따라 자동으로 병합되는 것은 없습니다.",
+  "mergeReadingUnclear": "결정 모델이 지침 {id}(“{words}”)의 문구에서 위험도 등급을 읽지 못했습니다. 이 지침에 따른 병합은 먼저 직접 확인을 요청합니다.",
   "mergeRecheckAsk": "{changes}. 이 버전에서 다시 읽은 결과, 지침 {id}에 따라 이번 병합은 직접 결정합니다",
   "mergeRecheckDirectionAdded": "지침 {id}이(가) 추가되었습니다",
   "mergeRecheckDirectionChanged": "지침 {id}이(가) 변경되었습니다",

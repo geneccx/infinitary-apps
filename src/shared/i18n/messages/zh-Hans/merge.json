@@ -29,7 +29,7 @@
   "mergeReadingAskNotAllLow": "根据指示，除非每项风险都为低，更改由你决定。",
   "mergeReadingNoHigh": "指示仅在没有风险为高时合并更改。",
   "mergeReadingNone": "指示没有提到风险评级。",
-  "mergeReadingUnclear": "决策模型无法从你的指示 {id}（“{words}”）中读出风险评级。在其文字更改之前，不会依据它自动合并任何内容。",
+  "mergeReadingUnclear": "决策模型无法从你的指示 {id}（“{words}”）中读出风险评级。依据它的每次合并都会先询问你。",
   "mergeRecheckAsk": "{changes}，在此版本重新读取后，根据你的指示 {id}，此次合并由你决定",
   "mergeRecheckDirectionAdded": "新增了指示 {id}",
   "mergeRecheckDirectionChanged": "指示 {id} 已更改",

@@ -29,7 +29,7 @@
   "mergeReadingAskNotAllLow": "يترك التوجيه لك قرار التغيير ما لم تكن كل المخاطر منخفضة.",
   "mergeReadingNoHigh": "يدمج التوجيه التغيير فقط عندما لا يكون أي خطر عاليًا.",
   "mergeReadingNone": "لا يذكر التوجيه أي تقييم للمخاطر.",
-  "mergeReadingUnclear": "لم يتمكن نموذج القرار من قراءة تقييم للمخاطر في توجيهك {id} («{words}»). لن يُدمج شيء تلقائيًا وفقه حتى تتغير كلماته.",
+  "mergeReadingUnclear": "لم يتمكن نموذج القرار من قراءة تقييم للمخاطر في توجيهك {id} («{words}»). كل دمج وفقه يسألك أولًا.",
   "mergeRecheckAsk": "{changes}، وعند إعادة قراءتها لهذا الإصدار يترك توجيهك {id} قرار هذا الدمج لك",
   "mergeRecheckDirectionAdded": "أُضيف التوجيه {id}",
   "mergeRecheckDirectionChanged": "تغيّر التوجيه {id}",

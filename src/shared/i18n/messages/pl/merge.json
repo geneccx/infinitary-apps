@@ -29,7 +29,7 @@
   "mergeReadingAskNotAllLow": "Wytyczna zostawia tobie zmianę, chyba że każde ryzyko jest niskie.",
   "mergeReadingNoHigh": "Wytyczna scala zmianę tylko wtedy, gdy żadne ryzyko nie jest wysokie.",
   "mergeReadingNone": "Wytyczna nie wymienia żadnej oceny ryzyka.",
-  "mergeReadingUnclear": "Model decyzji nie odczytał z twojej wytycznej {id} („{words}”) oceny ryzyka. Nic nie scala się samo według niej, dopóki jej słowa się nie zmienią.",
+  "mergeReadingUnclear": "Model decyzji nie odczytał z twojej wytycznej {id} („{words}”) oceny ryzyka. Każde scalenie według niej najpierw pyta ciebie.",
   "mergeRecheckAsk": "{changes}, a po ponownym odczytaniu tej wersji wytyczna {id} zostawia to scalenie tobie",
   "mergeRecheckDirectionAdded": "dodano wytyczną {id}",
   "mergeRecheckDirectionChanged": "zmieniła się wytyczna {id}",

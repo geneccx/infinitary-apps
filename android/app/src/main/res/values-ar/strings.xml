@@ -3716,7 +3716,7 @@
     <string name="mergeReadingAskNotAllLow">يترك التوجيه لك قرار التغيير ما لم تكن كل المخاطر منخفضة.</string>
     <string name="mergeReadingNoHigh">يدمج التوجيه التغيير فقط عندما لا يكون أي خطر عاليًا.</string>
     <string name="mergeReadingNone">لا يذكر التوجيه أي تقييم للمخاطر.</string>
-    <string name="mergeReadingUnclear">لم يتمكن نموذج القرار من قراءة تقييم للمخاطر في توجيهك %1$s («%2$s»). لن يُدمج شيء تلقائيًا وفقه حتى تتغير كلماته.</string>
+    <string name="mergeReadingUnclear">لم يتمكن نموذج القرار من قراءة تقييم للمخاطر في توجيهك %1$s («%2$s»). كل دمج وفقه يسألك أولًا.</string>
     <string name="mergeRecheckAsk">%1$s، وعند إعادة قراءتها لهذا الإصدار يترك توجيهك %2$s قرار هذا الدمج لك</string>
     <string name="mergeRecheckDirectionAdded">أُضيف التوجيه %1$s</string>
     <string name="mergeRecheckDirectionChanged">تغيّر التوجيه %1$s</string>

@@ -3490,7 +3490,7 @@
     <string name="mergeReadingAskNotAllLow">По указанию решение об изменении принимаете вы, если не каждый риск низкий.</string>
     <string name="mergeReadingNoHigh">Указание сливает изменение, только когда ни один риск не высокий.</string>
     <string name="mergeReadingNone">Указание не называет оценку риска.</string>
-    <string name="mergeReadingUnclear">Модель принятия решений не смогла прочитать в вашем указании %1$s («%2$s») оценку риска. По нему ничего не сливается само, пока его слова не изменятся.</string>
+    <string name="mergeReadingUnclear">Модель принятия решений не смогла прочитать в вашем указании %1$s («%2$s») оценку риска. Каждое слияние по нему сначала спрашивает вас.</string>
     <string name="mergeRecheckAsk">%1$s, и при повторном прочтении для этой версии, согласно указанию %2$s, решение об этом слиянии принимаете вы</string>
     <string name="mergeRecheckDirectionAdded">добавлено указание %1$s</string>
     <string name="mergeRecheckDirectionChanged">указание %1$s изменилось</string>

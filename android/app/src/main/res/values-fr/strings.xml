@@ -3377,7 +3377,7 @@
     <string name="mergeReadingAskNotAllLow">Une directive vous réserve une modification sauf si chaque risque est faible.</string>
     <string name="mergeReadingNoHigh">Une directive fusionne une modification seulement si aucun risque n\'est élevé.</string>
     <string name="mergeReadingNone">Une directive ne nomme aucune évaluation de risque.</string>
-    <string name="mergeReadingUnclear">Le modèle de décision n’a pas pu lire dans votre directive %1$s (« %2$s ») une note de risque. Rien ne fusionne seul selon elle tant que ses mots ne changent pas.</string>
+    <string name="mergeReadingUnclear">Le modèle de décision n’a pas pu lire dans votre directive %1$s (« %2$s ») une note de risque. Chaque fusion selon elle vous est d’abord demandée.</string>
     <string name="mergeRecheckAsk">%1$s, et à la relecture de cette version, votre directive %2$s vous réserve cette fusion</string>
     <string name="mergeRecheckDirectionAdded">la directive %1$s a été ajoutée</string>
     <string name="mergeRecheckDirectionChanged">la directive %1$s a changé</string>

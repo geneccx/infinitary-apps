@@ -2809,7 +2809,7 @@
 "mergeReadingAskNotAllLow" = "Theo chỉ dẫn, bạn quyết định thay đổi trừ khi mọi rủi ro đều thấp.";
 "mergeReadingNoHigh" = "Chỉ dẫn chỉ hợp nhất thay đổi khi không rủi ro nào cao.";
 "mergeReadingNone" = "Chỉ dẫn không nêu mức rủi ro nào.";
-"mergeReadingUnclear" = "Mô hình quyết định không đọc được mức đánh giá rủi ro trong chỉ dẫn %1$@ của bạn (“%2$@”). Không có gì tự hợp nhất theo chỉ dẫn này cho đến khi lời của nó thay đổi.";
+"mergeReadingUnclear" = "Mô hình quyết định không đọc được mức đánh giá rủi ro trong chỉ dẫn %1$@ của bạn (“%2$@”). Mỗi lần hợp nhất theo chỉ dẫn này sẽ hỏi bạn trước.";
 "mergeRecheckAsk" = "%1$@, và khi đọc lại ở phiên bản này, theo chỉ dẫn %2$@, bạn quyết định lần hợp nhất này";
 "mergeRecheckDirectionAdded" = "chỉ dẫn %1$@ đã được thêm";
 "mergeRecheckDirectionChanged" = "chỉ dẫn %1$@ đã thay đổi";

@@ -3151,7 +3151,7 @@
     <string name="mergeReadingAskNotAllLow">Theo chỉ dẫn, bạn quyết định thay đổi trừ khi mọi rủi ro đều thấp.</string>
     <string name="mergeReadingNoHigh">Chỉ dẫn chỉ hợp nhất thay đổi khi không rủi ro nào cao.</string>
     <string name="mergeReadingNone">Chỉ dẫn không nêu mức rủi ro nào.</string>
-    <string name="mergeReadingUnclear">Mô hình quyết định không đọc được mức đánh giá rủi ro trong chỉ dẫn %1$s của bạn (“%2$s”). Không có gì tự hợp nhất theo chỉ dẫn này cho đến khi lời của nó thay đổi.</string>
+    <string name="mergeReadingUnclear">Mô hình quyết định không đọc được mức đánh giá rủi ro trong chỉ dẫn %1$s của bạn (“%2$s”). Mỗi lần hợp nhất theo chỉ dẫn này sẽ hỏi bạn trước.</string>
     <string name="mergeRecheckAsk">%1$s, và khi đọc lại ở phiên bản này, theo chỉ dẫn %2$s, bạn quyết định lần hợp nhất này</string>
     <string name="mergeRecheckDirectionAdded">chỉ dẫn %1$s đã được thêm</string>
     <string name="mergeRecheckDirectionChanged">chỉ dẫn %1$s đã thay đổi</string>

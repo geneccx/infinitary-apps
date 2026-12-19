@@ -119,15 +119,17 @@ describe("MergeReadings", () => {
   });
 
   // INF-15759: Jev's below-floor abstentions were kept as unsure for every
-  // merge direction, which stopped every merge under them.
-  it("keeps nothing when every vote abstained, so the next read asks again", async () => {
+  // merge direction, which stopped every merge under them. With no fallback
+  // to the person's own model ("drop. don't fallback"), merges under such a
+  // direction ask, and the person hears why once.
+  it("keeps nothing when every vote abstained, asks again, and tells the person once", async () => {
     const { owner, asked, unreadable } = readings(["abstained"]);
 
     expect(await owner.read([lowMerges], signal)).toEqual({});
     expect(owner.kept([lowMerges])).toEqual({});
     await owner.read([lowMerges], signal);
     expect(asked).toHaveLength(2 * READING_VOTES);
-    expect(unreadable).toEqual([]);
+    expect(unreadable).toEqual(["d-meter-low"]);
   });
 
   it("keeps nothing when one vote abstained and the two answers differ", async () => {
@@ -161,7 +163,8 @@ describe("MergeReadings", () => {
 // outcomes a reading can get. The rule, from INF-15759's spec: a reading is
 // kept only from answered votes, as the reading two or more answers name, or
 // as unsure when all three answered with no two alike; anything else keeps
-// nothing and asks again.
+// nothing and asks again. The person is told once when the kept reading is
+// unsure, or when nothing is kept and two or more votes abstained.
 describe("the kept reading over every three votes", () => {
   const outcomes: Vote[] = ["none", "merge-all-low", "unsure", "abstained", "failed"];
   const combinations = outcomes.flatMap((a) =>
@@ -175,14 +178,21 @@ describe("the kept reading over every three votes", () => {
     return answered.length === 3 ? "unsure" : undefined;
   }
 
+  function toldSays(votes: Vote[]): boolean {
+    const reading = ruleSays(votes);
+    if (reading) return reading === "unsure";
+    return votes.filter((v) => v === "abstained").length >= 2;
+  }
+
   it.each(combinations.map((votes) => [votes.join(","), votes] as const))(
     "%s",
     async (_name, votes) => {
-      const { owner } = readings(votes);
+      const { owner, unreadable } = readings(votes);
       const expected = ruleSays(votes);
       expect(await owner.read([lowMerges], signal)).toEqual(
         expected ? { "d-meter-low": expected } : {},
       );
+      expect(unreadable).toEqual(toldSays(votes) ? ["d-meter-low"] : []);
     },
   );
 });

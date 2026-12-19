@@ -98161,35 +98161,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const words2 = input2.words;
     switch (currentLanguage()) {
       case "ar":
-        return `لم يتمكن نموذج القرار من قراءة تقييم للمخاطر في توجيهك ${id2} («${words2}»). لن يُدمج شيء تلقائيًا وفقه حتى تتغير كلماته.`;
+        return `لم يتمكن نموذج القرار من قراءة تقييم للمخاطر في توجيهك ${id2} («${words2}»). كل دمج وفقه يسألك أولًا.`;
       case "de":
-        return `Das Entscheidungsmodell konnte deine Anweisung ${id2} („${words2}“) nicht auf eine Risikobewertung hin lesen. Nach ihr wird nichts von selbst zusammengeführt, bis sich ihre Worte ändern.`;
+        return `Das Entscheidungsmodell konnte deine Anweisung ${id2} („${words2}“) nicht auf eine Risikobewertung hin lesen. Jede Zusammenführung nach ihr fragt dich zuerst.`;
       case "es":
-        return `El modelo de decisión no pudo leer en tu directriz ${id2} («${words2}») una calificación de riesgo. Nada se fusiona solo según ella hasta que cambien sus palabras.`;
+        return `El modelo de decisión no pudo leer en tu directriz ${id2} («${words2}») una calificación de riesgo. Cada fusión según ella te pregunta primero.`;
       case "fr":
-        return `Le modèle de décision n’a pas pu lire dans votre directive ${id2} (« ${words2} ») une note de risque. Rien ne fusionne seul selon elle tant que ses mots ne changent pas.`;
+        return `Le modèle de décision n’a pas pu lire dans votre directive ${id2} (« ${words2} ») une note de risque. Chaque fusion selon elle vous est d’abord demandée.`;
       case "ja":
-        return `判断モデルは指示 ${id2}（「${words2}」）の文面からリスク評価を読み取れませんでした。文面が変わるまで、この指示による自動マージは行われません。`;
+        return `判断モデルは指示 ${id2}（「${words2}」）の文面からリスク評価を読み取れませんでした。この指示によるマージは、まずあなたに確認します。`;
       case "ko":
-        return `결정 모델이 지침 ${id2}(“${words2}”)의 문구에서 위험도 등급을 읽지 못했습니다. 문구가 바뀔 때까지 이 지침에 따라 자동으로 병합되는 것은 없습니다.`;
+        return `결정 모델이 지침 ${id2}(“${words2}”)의 문구에서 위험도 등급을 읽지 못했습니다. 이 지침에 따른 병합은 먼저 직접 확인을 요청합니다.`;
       case "pl":
-        return `Model decyzji nie odczytał z twojej wytycznej ${id2} („${words2}”) oceny ryzyka. Nic nie scala się samo według niej, dopóki jej słowa się nie zmienią.`;
+        return `Model decyzji nie odczytał z twojej wytycznej ${id2} („${words2}”) oceny ryzyka. Każde scalenie według niej najpierw pyta ciebie.`;
       case "pt-BR":
-        return `O modelo de decisão não conseguiu ler na sua diretriz ${id2} (“${words2}”) uma classificação de risco. Nada é mesclado sozinho por ela até que suas palavras mudem.`;
+        return `O modelo de decisão não conseguiu ler na sua diretriz ${id2} (“${words2}”) uma classificação de risco. Cada mesclagem por ela pergunta a você primeiro.`;
       case "ru":
-        return `Модель принятия решений не смогла прочитать в вашем указании ${id2} («${words2}») оценку риска. По нему ничего не сливается само, пока его слова не изменятся.`;
+        return `Модель принятия решений не смогла прочитать в вашем указании ${id2} («${words2}») оценку риска. Каждое слияние по нему сначала спрашивает вас.`;
       case "vi":
-        return `Mô hình quyết định không đọc được mức đánh giá rủi ro trong chỉ dẫn ${id2} của bạn (“${words2}”). Không có gì tự hợp nhất theo chỉ dẫn này cho đến khi lời của nó thay đổi.`;
+        return `Mô hình quyết định không đọc được mức đánh giá rủi ro trong chỉ dẫn ${id2} của bạn (“${words2}”). Mỗi lần hợp nhất theo chỉ dẫn này sẽ hỏi bạn trước.`;
       case "zh-Hans":
-        return `决策模型无法从你的指示 ${id2}（“${words2}”）中读出风险评级。在其文字更改之前，不会依据它自动合并任何内容。`;
+        return `决策模型无法从你的指示 ${id2}（“${words2}”）中读出风险评级。依据它的每次合并都会先询问你。`;
       case "zh-Hant":
-        return `決策模型無法從你的指示 ${id2}（「${words2}」）中讀出風險評級。在其文字變更之前，不會依據它自動合併任何內容。`;
+        return `決策模型無法從你的指示 ${id2}（「${words2}」）中讀出風險評級。依據它的每次合併都會先詢問你。`;
       case "en-XA":
-        return `[Ţĥé ðéçîšîöñ ɱöðéļ çöûļð ñöţ ŕéáð ýöûŕ ðîŕéçţîöñ ${id2} (“${words2}”) ƒöŕ á ŕîšķ ŕáţîñĝ. Ñöţĥîñĝ ɱéŕĝéš öñ îţš öŵñ ûñðéŕ îţ ûñţîļ îţš ŵöŕðš çĥáñĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé ðéçîšîöñ ɱöðéļ çöûļð ñöţ ŕéáð ýöûŕ ðîŕéçţîöñ ${id2} (“${words2}”) ƒöŕ á ŕîšķ ŕáţîñĝ. Éṽéŕý ɱéŕĝé ûñðéŕ îţ ášķš ýöû ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The decision model could not read your direction ‬${id2}‮ (“‬${words2}‮”) for a risk rating. Nothing merges on its own under it until its words change.‬`;
+        return `‮The decision model could not read your direction ‬${id2}‮ (“‬${words2}‮”) for a risk rating. Every merge under it asks you first.‬`;
     }
-    return `The decision model could not read your direction ${id2} (“${words2}”) for a risk rating. Nothing merges on its own under it until its words change.`;
+    return `The decision model could not read your direction ${id2} (“${words2}”) for a risk rating. Every merge under it asks you first.`;
   }
   function mergeRecheckAsk(input2) {
     const changes2 = input2.changes;

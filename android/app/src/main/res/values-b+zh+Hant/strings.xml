@@ -3151,7 +3151,7 @@
     <string name="mergeReadingAskNotAllLow">根據指示，除非每項風險都為低，變更由你決定。</string>
     <string name="mergeReadingNoHigh">指示僅在沒有風險為高時合併變更。</string>
     <string name="mergeReadingNone">指示沒有提到風險評級。</string>
-    <string name="mergeReadingUnclear">決策模型無法從你的指示 %1$s（「%2$s」）中讀出風險評級。在其文字變更之前，不會依據它自動合併任何內容。</string>
+    <string name="mergeReadingUnclear">決策模型無法從你的指示 %1$s（「%2$s」）中讀出風險評級。依據它的每次合併都會先詢問你。</string>
     <string name="mergeRecheckAsk">%1$s，在此版本重新讀取後，根據你的指示 %2$s，這次合併由你決定</string>
     <string name="mergeRecheckDirectionAdded">新增了指示 %1$s</string>
     <string name="mergeRecheckDirectionChanged">指示 %1$s 已變更</string>

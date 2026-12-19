@@ -3151,7 +3151,7 @@
     <string name="mergeReadingAskNotAllLow">指示により、すべてのリスクが低でない変更はあなたが判断します。</string>
     <string name="mergeReadingNoHigh">指示は、高のリスクがないときだけ変更をマージします。</string>
     <string name="mergeReadingNone">指示はリスク評価を挙げていません。</string>
-    <string name="mergeReadingUnclear">判断モデルは指示 %1$s（「%2$s」）の文面からリスク評価を読み取れませんでした。文面が変わるまで、この指示による自動マージは行われません。</string>
+    <string name="mergeReadingUnclear">判断モデルは指示 %1$s（「%2$s」）の文面からリスク評価を読み取れませんでした。この指示によるマージは、まずあなたに確認します。</string>
     <string name="mergeRecheckAsk">%1$s。このバージョンで読み直したところ、指示 %2$s により、このマージはあなたが判断します</string>
     <string name="mergeRecheckDirectionAdded">指示 %1$s が追加されました</string>
     <string name="mergeRecheckDirectionChanged">指示 %1$s が変更されました</string>

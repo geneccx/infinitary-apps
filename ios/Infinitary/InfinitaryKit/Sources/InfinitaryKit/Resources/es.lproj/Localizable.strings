@@ -2809,7 +2809,7 @@
 "mergeReadingAskNotAllLow" = "Una directriz te reserva un cambio salvo que todos los riesgos sean bajos.";
 "mergeReadingNoHigh" = "Una directriz fusiona un cambio solo cuando ningún riesgo es alto.";
 "mergeReadingNone" = "Una directriz no nombra ninguna valoración de riesgo.";
-"mergeReadingUnclear" = "El modelo de decisión no pudo leer en tu directriz %1$@ («%2$@») una calificación de riesgo. Nada se fusiona solo según ella hasta que cambien sus palabras.";
+"mergeReadingUnclear" = "El modelo de decisión no pudo leer en tu directriz %1$@ («%2$@») una calificación de riesgo. Cada fusión según ella te pregunta primero.";
 "mergeRecheckAsk" = "%1$@, y al volver a leerlas en esta versión, la directriz %2$@ te reserva esta fusión";
 "mergeRecheckDirectionAdded" = "se añadió la directriz %1$@";
 "mergeRecheckDirectionChanged" = "cambió la directriz %1$@";

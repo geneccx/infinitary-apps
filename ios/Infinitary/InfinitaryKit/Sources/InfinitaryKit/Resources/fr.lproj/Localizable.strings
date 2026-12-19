@@ -2809,7 +2809,7 @@
 "mergeReadingAskNotAllLow" = "Une directive vous réserve une modification sauf si chaque risque est faible.";
 "mergeReadingNoHigh" = "Une directive fusionne une modification seulement si aucun risque n'est élevé.";
 "mergeReadingNone" = "Une directive ne nomme aucune évaluation de risque.";
-"mergeReadingUnclear" = "Le modèle de décision n’a pas pu lire dans votre directive %1$@ (« %2$@ ») une note de risque. Rien ne fusionne seul selon elle tant que ses mots ne changent pas.";
+"mergeReadingUnclear" = "Le modèle de décision n’a pas pu lire dans votre directive %1$@ (« %2$@ ») une note de risque. Chaque fusion selon elle vous est d’abord demandée.";
 "mergeRecheckAsk" = "%1$@, et à la relecture de cette version, votre directive %2$@ vous réserve cette fusion";
 "mergeRecheckDirectionAdded" = "la directive %1$@ a été ajoutée";
 "mergeRecheckDirectionChanged" = "la directive %1$@ a changé";

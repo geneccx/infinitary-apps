@@ -29,7 +29,7 @@
   "mergeReadingAskNotAllLow": "Une directive vous réserve une modification sauf si chaque risque est faible.",
   "mergeReadingNoHigh": "Une directive fusionne une modification seulement si aucun risque n'est élevé.",
   "mergeReadingNone": "Une directive ne nomme aucune évaluation de risque.",
-  "mergeReadingUnclear": "Le modèle de décision n’a pas pu lire dans votre directive {id} (« {words} ») une note de risque. Rien ne fusionne seul selon elle tant que ses mots ne changent pas.",
+  "mergeReadingUnclear": "Le modèle de décision n’a pas pu lire dans votre directive {id} (« {words} ») une note de risque. Chaque fusion selon elle vous est d’abord demandée.",
   "mergeRecheckAsk": "{changes}, et à la relecture de cette version, votre directive {id} vous réserve cette fusion",
   "mergeRecheckDirectionAdded": "la directive {id} a été ajoutée",
   "mergeRecheckDirectionChanged": "la directive {id} a changé",
