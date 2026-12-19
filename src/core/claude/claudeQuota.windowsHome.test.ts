@@ -59,7 +59,11 @@ function windowsProfileWithHomeElsewhere() {
   const root = scratchDir("infinitary-claude-windows-home-");
   const profile = join(root, "Users", "sam");
   const home = join(root, "home", "sam");
-  writeLogin(profile, { email: "sam@example.com", account: "account-profile", token: "profile-token" });
+  writeLogin(profile, {
+    email: "sam@example.com",
+    account: "account-profile",
+    token: "profile-token",
+  });
   writeLogin(home, { email: "old-sam@example.com", account: "account-home", token: "home-token" });
   const env: NodeJS.ProcessEnv = { HOME: home, USERPROFILE: profile };
   return { env, profile };
