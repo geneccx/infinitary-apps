@@ -26,6 +26,7 @@ import {
   type TaskEventKind,
   type TaskEventView,
 } from "@shared/tasks";
+import { commitSchema } from "@shared/workIdentity";
 import { THROUGH_THE_COMMAND } from "../askedFromTheCommand";
 import { INFINITARY_COMMAND } from "../integrations/commandWords";
 import type { TaskConcernRelation } from "../storage/taskEventStore";
@@ -581,7 +582,7 @@ function handoffSaid(value: unknown, held: boolean): Said | undefined {
   const parsed = reviewHandoffDataSchema.safeParse(value);
   if (!parsed.success) return undefined;
   const { head, lines } = parsed.data;
-  const version = /^[0-9a-f]{40}$/.test(head) ? head.slice(0, 7) : head;
+  const version = commitSchema.safeParse(head).success ? head.slice(0, 7) : head;
   // A steer kept on the lane (a crew stop, a parked task, an out-of-reach
   // computer) reached no one yet, so its line never says the app sent it.
   if (held) return saidPart("recordHandoffHeld", { head: version });

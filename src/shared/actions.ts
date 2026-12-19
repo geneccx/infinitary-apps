@@ -87,6 +87,7 @@ import { tagLines } from "./tagActions";
 import type { ProjectView } from "./tasks";
 import { themeLines } from "./themeActions";
 import { withOptional } from "./withOptional";
+import { commitSchema } from "./workIdentity";
 import { signInsUnansweredInEnglish, workSetupWordsInEnglish } from "./workSetupWords";
 
 export type { ActionLine, ActionTier, HandoverOffer };
@@ -276,7 +277,7 @@ const actionLines = {
     current: "inf:repos:list",
     value: z.strictObject({
       repoId: z.string().min(1),
-      commit: z.string().regex(/^[0-9a-f]{40}$/),
+      commit: commitSchema,
     }),
     // i18n-exempt: served to the first mate, a model, never shown
     line: "A change to a repository's .infinitary/settings.json that the captain did not merge applies only after their Apply in Settings.",

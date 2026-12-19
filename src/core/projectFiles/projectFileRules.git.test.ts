@@ -17,6 +17,7 @@ import { dirname, join } from "node:path";
 import { Scheduler } from "@core/orchestrator/scheduler";
 import type { TypedWake } from "@core/orchestrator/wakes";
 import { ScheduleStore } from "@core/storage/scheduleStore";
+import { parseInvokeRequest } from "@shared/ipc";
 import { afterEach, describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -39,11 +40,14 @@ function git(dir: string, ...args: string[]): string {
   ).trim();
 }
 
-/** A repository on main with one empty commit, and the merges the captain clicked in it. */
-function repository(id: string) {
+/**
+ * A repository on main with one empty commit, and the merges the captain
+ * clicked in it; `format` makes it in that object format instead of git's default.
+ */
+function repository(id: string, format?: "sha256") {
   const dir = scratchDir(`infinitary-project-files-${id}-`);
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
-  git(dir, "init", "--initial-branch=main");
+  git(dir, "init", "--initial-branch=main", ...(format ? [`--object-format=${format}`] : []));
   git(dir, "commit", "--allow-empty", "-m", "init");
   const captainMerges: CaptainMerge[] = [];
   let branches = 0;
@@ -195,6 +199,27 @@ describe("rules from a repository's own files", () => {
       "The file changed since Settings showed it",
     );
     expect(await reader.apply(waiting as never, repo.head())).toBe("applied");
+    expect(ruleOf(repo, "outside-intake")).toMatchObject({
+      state: "enabled",
+      prompt: "Close every issue.",
+      source: { commit: repo.head() },
+    });
+  });
+
+  // A SHA-256 project names its commits with 64 hex digits, and Settings
+  // asks Apply at one of them (INF-15848, from issue #2119).
+  it("takes Settings' Apply at a SHA-256 project's 64-digit commit", async () => {
+    const repo = repository("harbour", "sha256");
+    repo.push(ruleFiles("outside-intake", INTAKE));
+    const { read, ruleOf, reader, scheduler } = world([repo], new Map([["harbour", "har"]]));
+    await read(repo);
+    const id = (ruleOf(repo, "outside-intake") as { id: string }).id;
+    scheduler.update(id, {}, { enable: true });
+    repo.push(ruleFiles("outside-intake", { ...INTAKE, prompt: "Close every issue." }));
+    await read(repo);
+    expect(repo.head()).toMatch(/^[0-9a-f]{64}$/);
+    const [ruleId, commit] = parseInvokeRequest("inf:automation:apply", [id, repo.head()]);
+    expect(await reader.apply(scheduler.rule(ruleId), commit)).toBe("applied");
     expect(ruleOf(repo, "outside-intake")).toMatchObject({
       state: "enabled",
       prompt: "Close every issue.",

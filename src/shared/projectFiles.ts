@@ -4,6 +4,7 @@ import { dateTimeFormat } from "./i18n/format";
 import { type Said, said } from "./i18n/said";
 import { rigorSchema } from "./rigor";
 import { runbookManifestSchema } from "./runbooks";
+import { commitSchema } from "./workIdentity";
 import { workingBranchSchema } from "./workingBranch";
 
 /**
@@ -211,7 +212,7 @@ export function sameSettings(a: ProjectFileSettings, b: ProjectFileSettings): bo
  * they were applied, and what it set. Saved on the repository's row.
  */
 export const appliedFileSettingsSchema = z.strictObject({
-  commit: z.string().regex(/^[0-9a-f]{40}$/),
+  commit: commitSchema,
   at: z.number(),
   settings: projectFileSettingsSchema,
 });

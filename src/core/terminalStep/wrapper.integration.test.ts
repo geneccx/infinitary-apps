@@ -1,10 +1,17 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { requiredActionTerminalSchema } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
-import { posixWrapper, powershellQuote, powershellWrapper, type WrapperWords } from "./wrapper";
+import {
+  posixWrapper,
+  powershellQuote,
+  powershellWrapper,
+  readStatus,
+  type WrapperWords,
+} from "./wrapper";
 
 // The #399 plan's two rules for a step that runs in the captain's terminal
 // (docs/required-actions.md, "A step that runs in your terminal"): what the
@@ -58,6 +65,33 @@ function run(
     status: readFileSync(join(root, "status"), "utf8"),
     stdout,
   };
+}
+
+/**
+ * A folder a step may pin: a git repository at `flake.nix`'s second
+ * commit, made in `format` or this computer's default, and the git that
+ * runs in it.
+ */
+function stepRepository(format?: "sha256") {
+  const repo = scratchDir("infinitary-terminal-step-repo-");
+  const git = (...args: string[]) =>
+    execFileSync("git", ["-C", repo, ...args], {
+      env: hostEnv({
+        GIT_AUTHOR_NAME: "Step",
+        GIT_AUTHOR_EMAIL: "step@example.com",
+        GIT_COMMITTER_NAME: "Step",
+        GIT_COMMITTER_EMAIL: "step@example.com",
+      }),
+      encoding: "utf8",
+    }).trim();
+  git("init", "-q", ...(format ? [`--object-format=${format}`] : []));
+  writeFileSync(join(repo, "flake.nix"), "{ }\n");
+  git("add", "flake.nix");
+  git("commit", "-q", "-m", "first");
+  const first = git("rev-parse", "HEAD");
+  writeFileSync(join(repo, "flake.nix"), "{ inputs = { }; }\n");
+  git("commit", "-q", "-am", "second");
+  return { repo, first, second: git("rev-parse", "HEAD") };
 }
 
 /** mulberry32: a fixed seed gives the same commands on every run. */
@@ -154,25 +188,7 @@ describe.skipIf(process.platform === "win32")("a terminal step's wrapper", () =>
   });
 
   it("refuses a folder off its version or with uncommitted edits before asking for Return", () => {
-    const repo = scratchDir("infinitary-terminal-step-repo-");
-    const git = (...args: string[]) =>
-      execFileSync("git", ["-C", repo, ...args], {
-        env: hostEnv({
-          GIT_AUTHOR_NAME: "Step",
-          GIT_AUTHOR_EMAIL: "step@example.com",
-          GIT_COMMITTER_NAME: "Step",
-          GIT_COMMITTER_EMAIL: "step@example.com",
-        }),
-        encoding: "utf8",
-      }).trim();
-    git("init", "-q");
-    writeFileSync(join(repo, "flake.nix"), "{ }\n");
-    git("add", "flake.nix");
-    git("commit", "-q", "-m", "first");
-    const first = git("rev-parse", "HEAD");
-    writeFileSync(join(repo, "flake.nix"), "{ inputs = { }; }\n");
-    git("commit", "-q", "-am", "second");
-    const second = git("rev-parse", "HEAD");
+    const { repo, first, second } = stepRepository();
 
     const atVersion = run("echo ok", "\n", { folder: repo, version: second });
     expect(atVersion.ran).toBe("echo ok");
@@ -191,6 +207,33 @@ describe.skipIf(process.platform === "win32")("a terminal step's wrapper", () =>
     const missing = run("echo ok", "\n", { folder: join(repo, "gone") });
     expect(missing.ran).toBeUndefined();
     expect(missing.status).toBe("not-run folder-missing\n");
+  });
+
+  // INF-15848, after outside issue #2119: a project whose repository uses
+  // SHA-256 names its commits with 64 hex digits, and a step pinned to one is
+  // declared, runs at it and is refused off it as a step pinned to a SHA-1 commit is.
+  it("takes a step pinned to a SHA-256 project's commit, runs it there and refuses it off that commit", () => {
+    const { repo, first, second } = stepRepository("sha256");
+    expect(second).toMatch(/^[0-9a-f]{64}$/);
+    const step = requiredActionTerminalSchema.parse({
+      command: "echo ok",
+      on: ["this-mac"],
+      folder: repo,
+      version: second,
+    });
+
+    const atVersion = run(step.command, "\n", { folder: repo, version: step.version });
+    expect(atVersion.ran).toBe("echo ok");
+    expect(readStatus(atVersion.status)).toEqual({ status: "ran", exit: 7 });
+
+    const offVersion = run(step.command, "\n", { folder: repo, version: first });
+    expect(offVersion.ran).toBeUndefined();
+    expect(readStatus(offVersion.status)).toEqual({
+      status: "not-run",
+      reason: "folder-version",
+      head: second,
+    });
+    expect(offVersion.stdout).toContain(`${WORDS.folderVersion} ${second}`);
   });
 
   it("keeps the command's own exit status and output for the step's thread", () => {

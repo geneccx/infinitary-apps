@@ -1007,16 +1007,25 @@ export async function commit(dir: string, message: string): Promise<string> {
 
 /**
  * A project where it lives - a bare repository on disk with one commit on
- * `main` - and the home's own clone of it, named `home`. Its forge is a plain
+ * `main` - and the home's own clone of it, named `home`. Its objects are in
+ * `format`, or this computer's default without one. Its forge is a plain
  * Git host over that origin, sending from `home` unless named another clone,
  * whose workflow evidence answers one artifact.
  */
-export async function gitProject() {
+export async function gitProject(format?: "sha256") {
   const root = scratchDir("infinitary-placed-project-");
   const origin = join(root, "origin.git");
-  await git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
+  const made = [
+    "--quiet",
+    "--initial-branch=main",
+    ...(format ? [`--object-format=${format}`] : []),
+  ];
+  await git(root, ["init", ...made, "--bare", origin]);
   const seed = join(root, "seed");
-  await git(root, ["clone", "--quiet", origin, seed]);
+  // A clone of an empty repository may take this computer's default object
+  // format instead of the origin's, so the seed is made in the origin's.
+  await git(root, ["init", ...made, seed]);
+  await git(seed, ["remote", "add", "origin", origin]);
   writeFileSync(join(seed, "README.md"), "# website\n");
   const main = await commit(seed, "chore: start the website");
   await git(seed, ["push", "--quiet", "origin", "HEAD:main"]);

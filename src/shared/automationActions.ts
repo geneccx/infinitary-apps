@@ -8,6 +8,7 @@ import {
   scheduleDetailsWords,
 } from "./automation";
 import { automationValue } from "./automationActionValue";
+import { commitSchema } from "./workIdentity";
 
 function automationRule(current: unknown, id: unknown): AutomationRule {
   const list = current as AutomationList;
@@ -110,7 +111,7 @@ export const automationLines = {
     tier: "yours",
     change: "inf:automation:apply",
     current: "inf:automation:list",
-    value: z.strictObject({ id: automationIdSchema, commit: z.string().regex(/^[0-9a-f]{40}$/) }),
+    value: z.strictObject({ id: automationIdSchema, commit: commitSchema }),
     line: "A change to a project file rule that the captain did not merge runs only after their Apply in Settings.",
     toRequest: (v, current) => [automationRule(current, v.id).id, v.commit],
     readValue: (current) => automationValue(current, true),

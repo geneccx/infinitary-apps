@@ -779,3 +779,19 @@ it("reads the first mate a waiting runbook change by its files, never their text
     expect(read).not.toMatch(/Tag it|Skip it/);
   }
 });
+
+// INF-15848, after outside issue #2119: the first mate reads each line's
+// value schema, and a project whose repository uses SHA-256 names the change
+// waiting for Apply by a 64-digit commit.
+it("reads a SHA-256 project's 64-digit commit in both Apply lines", () => {
+  // "feat: a blue footer", committed in a repository made with `git init --object-format=sha256`.
+  const commit = "428104b79f58766bc31d07ca2cbedf7501773ffae37c0146878038dd5a7307e9";
+  expect(ACTIONS["project-file-apply"].value.parse({ repoId: "harbour", commit })).toEqual({
+    repoId: "harbour",
+    commit,
+  });
+  expect(ACTIONS["automation-apply"].value.parse({ id: "outside-intake", commit })).toEqual({
+    id: "outside-intake",
+    commit,
+  });
+});

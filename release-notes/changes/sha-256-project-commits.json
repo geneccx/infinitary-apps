@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "sha-256-project-commits",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Settings files, file rules and terminal steps work in SHA-256 projects",
+      "body": "A project whose Git repository uses SHA-256 names each commit with 64 hex digits, and parts of the app took only the 40 of a SHA-1 commit. Such a project's .infinitary/settings.json now applies when you merge a change to it, and Apply in Settings takes a change you did not merge, to that file or to one of its file rules, instead of failing. A step that runs in your terminal can now be pinned to one of its commits, and the task record names a reviewed version by its first seven digits instead of all 64.",
+      "noPicture": "Nothing new appears on screen: Settings, a terminal step's card and the task record look as they do for any other project.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { commitSchema } from "./workIdentity";
 
 /**
  * A step only the captain can do that runs in their own terminal
@@ -119,11 +120,12 @@ export const requiredActionTerminalSchema: z.ZodType<RequiredActionTerminal> = z
           path: ["version"],
           message: "a version pins a folder: name the folder it must be at, or leave version out", // i18n-exempt: a refusal served to the model stays English
         });
-      if (!/^[0-9a-f]{40}$/.test(terminal.version))
+      if (!commitSchema.safeParse(terminal.version).success)
         ctx.addIssue({
           code: "custom",
           path: ["version"],
-          message: "the version is a full 40-character commit id from git rev-parse",
+          message:
+            "the version is a full commit id from git rev-parse: 40 hex characters, or 64 in a SHA-256 repository",
         });
     }
     if (new Set(terminal.on).size !== terminal.on.length)

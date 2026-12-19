@@ -21,6 +21,7 @@ import {
   commit,
   computerAccount,
   feed,
+  gate,
   gitProject,
   listed,
   MODEL,
@@ -1126,6 +1127,40 @@ describe("a task that runs on a computer that runs work", () => {
     expect(await git(project.home, ["rev-parse", `refs/heads/${branch}`])).toBe(project.main);
     expect(home.tasks.get("t-landing")?.shape?.home_copy).toEqual(brought);
     expect(await home.placed.homeCopy("t-landing")).toBeUndefined();
+  });
+
+  // INF-15848, after outside issue #2119: a project whose repository uses
+  // SHA-256 names its commits with 64 hex digits. When a task's branch comes
+  // home, the commit its working copy there started from is among the
+  // commits this Mac says it has, as a SHA-1 project's is, so the bundle
+  // leaves it out even once this Mac's main has moved past it.
+  it("names the commit a SHA-256 project's working copy there started from among what this Mac has, once this Mac's main moved on", async () => {
+    const project = await gitProject("sha256");
+    expect(project.main).toMatch(/^[0-9a-f]{64}$/);
+    const at = await world(() => project.forge(Buffer.alloc(0)));
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    const turn = gate();
+    model([{ held: turn.held, text: "Committed the footer." }]);
+    const asks = vi.spyOn(home.devices, "ask");
+    await at.start("t-sha256", "Write a footer and commit it.", repo.id);
+    const there = at.folders("t-sha256").work;
+    expect(await git(there, ["rev-parse", "HEAD"])).toBe(project.main);
+    writeFileSync(join(there, "footer.html"), "<footer>blue</footer>\n");
+    const tip = await commit(there, "feat: a blue footer");
+    writeFileSync(join(project.home, "about.html"), "<p>About the website</p>\n");
+    const moved = await commit(project.home, "feat: an about page");
+    await git(project.home, ["push", "--quiet", "origin", "HEAD:main"]);
+
+    turn.open();
+    await expect.poll(() => home.tasks.get("t-sha256")?.shape?.home_copy?.sha).toBe(tip);
+    const branchBundles = asks.mock.calls.flatMap(([, channel, args]) => {
+      const [asked] = args as [{ ref?: string; have?: string[] }];
+      return channel === "inf:working-copy:bundle" && asked.ref === "branch" ? [asked.have] : [];
+    });
+    expect(branchBundles[0]).toEqual([moved, project.main]);
+    const branch = home.tasks.get("t-sha256")?.branch ?? "";
+    expect(await git(project.home, ["rev-parse", `refs/heads/${branch}`])).toBe(tip);
   });
 
   it("removes the copy a task left on a computer out of reach once the task closes, its work saved here first", async () => {

@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { Scheduler } from "@core/orchestrator/scheduler";
 import { ScheduleStore } from "@core/storage/scheduleStore";
 import { englishOf } from "@shared/i18n/said";
+import { parseInvokeRequest } from "@shared/ipc";
 import { type ProjectFileSettings, projectSettingSaid } from "@shared/projectFiles";
 import { fileSettingsSaid, type NoChecksChange, type RepoView } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
@@ -47,11 +48,14 @@ function git(dir: string, ...args: string[]): string {
   ).trim();
 }
 
-/** A repository on main with one empty commit, and the merges the captain clicked in it. */
-function repository(id: string) {
+/**
+ * A repository on main with one empty commit, and the merges the captain
+ * clicked in it; `format` makes it in that object format instead of git's default.
+ */
+function repository(id: string, format?: "sha256") {
   const dir = scratchDir(`infinitary-file-settings-${id}-`);
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
-  git(dir, "init", "--initial-branch=main");
+  git(dir, "init", "--initial-branch=main", ...(format ? [`--object-format=${format}`] : []));
   git(dir, "commit", "--allow-empty", "-m", "init");
   const captainMerges: CaptainMerge[] = [];
   let branches = 0;
@@ -268,6 +272,31 @@ describe("settings from a repository's own files", () => {
     await expect(reader.applySettings(repo.id, "0".repeat(40))).rejects.toThrow();
     await reader.applySettings(repo.id, repo.head());
     expect(view(repo)).toMatchObject({ rigor: "reviewed", noChecks: { at: expect.any(Number) } });
+    expect(view(repo).fileSettings?.pending).toBeUndefined();
+  });
+
+  // A SHA-256 project names its commits with 64 hex digits: a merged file
+  // applies at one, and Settings asks Apply at one (INF-15848, from issue #2119).
+  it("applies a SHA-256 project's merged file and takes Settings' Apply at its 64-digit commit", async () => {
+    const repo = repository("harbour", "sha256");
+    const { read, view, reader } = world([repo]);
+    await read(repo);
+    repo.captainSquash({ rigor: "reviewed" });
+    await read(repo);
+    expect(repo.head()).toMatch(/^[0-9a-f]{64}$/);
+    expect(view(repo)).toMatchObject({ rigor: "reviewed", fileSettings: { commit: repo.head() } });
+    repo.push({ rigor: "reviewed", requireChecks: false });
+    await read(repo);
+    expect(view(repo).noChecks).toBeUndefined();
+    const [repoId, commit] = parseInvokeRequest("inf:repos:apply-file-settings", [
+      repo.id,
+      repo.head(),
+    ]);
+    await reader.applySettings(repoId, commit);
+    expect(view(repo)).toMatchObject({
+      noChecks: { at: expect.any(Number) },
+      fileSettings: { commit: repo.head() },
+    });
     expect(view(repo).fileSettings?.pending).toBeUndefined();
   });
 

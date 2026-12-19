@@ -8,6 +8,8 @@ import { outputTail, requiredActionTerminalSchema, unknownComputersRefusal } fro
 // relative folder or a version without a folder is refused.
 
 const REBUILD = "cd ~/nix-config\nsudo darwin-rebuild switch --flake .#my-mac";
+/** A commit a SHA-1 repository named, as `git rev-parse HEAD` prints it. */
+const COMMIT = "b358959f89d89ecbb7e128ebc05555a8e555fe68";
 
 function refusal(terminal: unknown): string[] {
   const parsed = requiredActionTerminalSchema.safeParse(terminal);
@@ -21,7 +23,7 @@ describe("a terminal step's declaration", () => {
         command: `${REBUILD}\n\techo done`,
         on: ["this-mac"],
         folder: "/Users/sam/nix-config",
-        version: "0123456789abcdef0123456789abcdef01234567",
+        version: COMMIT,
       }),
     ).toEqual([]);
     expect(
@@ -71,11 +73,11 @@ describe("a terminal step's declaration", () => {
       refusal({
         command: "ls",
         on: ["this-mac"],
-        version: "0123456789abcdef0123456789abcdef01234567",
+        version: COMMIT,
       }),
     ).toEqual(["a version pins a folder: name the folder it must be at, or leave version out"]);
     expect(refusal({ command: "ls", on: ["this-mac"], folder: "/tmp", version: "main" })).toEqual([
-      "the version is a full 40-character commit id from git rev-parse",
+      "the version is a full commit id from git rev-parse: 40 hex characters, or 64 in a SHA-256 repository",
     ]);
   });
 

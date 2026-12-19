@@ -435,6 +435,34 @@ describe("the record's condensed activity", () => {
     ]);
   });
 
+  // INF-15848, after outside issue #2119: a project whose repository uses
+  // SHA-256 names its commits with 64 hex digits, and the record names a
+  // reviewed version of one by its first seven, as it does a SHA-1 commit.
+  it("names a SHA-256 project's reviewed version by its first seven digits", () => {
+    // "feat: a blue footer", committed in a repository made with `git init --object-format=sha256`.
+    const head = "428104b79f58766bc31d07ca2cbedf7501773ffae37c0146878038dd5a7307e9";
+    const handoff = { stage: "fix", head, from: "WEB-2", findings: 1, round: 1 };
+    const steer = { via: "supervision", decision: null, cardId: null, inboxId: null, handoff };
+    expect(
+      read([
+        event("steered", "Host handoff from the review: fix one finding.", {
+          ...steer,
+          outcome: "recorded-held",
+        }),
+        event("steered", "Host handoff from the review: fix one finding.", {
+          ...steer,
+          outcome: "mid-turn",
+        }),
+      ]),
+    ).toEqual([
+      ["steered", "The app held a review handoff at 428104b until the crewmate could take it."],
+      [
+        "steered",
+        "Review round 1 at 428104b found 1 thing to fix; the app sent it to the crewmate.",
+      ],
+    ]);
+  });
+
   it("prefers a report's own summary, re-reading one stored with its Intent heading", () => {
     const report =
       "**Intent:** find tasks by key.\n**What changed:** Search reads keys. Tests too.";
