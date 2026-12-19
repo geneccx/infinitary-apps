@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "claude-code-winget-windows",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "On Windows, Infinitary finds Claude Code you install with WinGet while it is open",
+      "body": "When you install Claude Code with winget install Anthropic.ClaudeCode while Infinitary is open, Settings → Intelligence now finds it within ten seconds, and you can add your Claude subscription without quitting Infinitary first. Before, Claude said to install Claude Code first until you quit Infinitary from its icon in the notification area and opened it again.",
+      "noPicture": "The Claude button looks the same as before; on such a Windows computer it is now enabled instead of saying to install Claude Code first.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

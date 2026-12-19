@@ -52,7 +52,6 @@ export const SHELL_LOOKUP_TIMEOUT_MS = 3_000;
 /** A failed login-shell lookup is not repeated before this much time passes. */
 export const SHELL_LOOKUP_RETRY_MS = 5 * 60 * 1000;
 
-const CLIENT_FILE = hostPlatform() === "win32" ? "claude.exe" : "claude";
 /**
  * Where `npm install -g @anthropic-ai/claude-code` keeps the client, under
  * the npm folder it puts on PATH. On Windows that folder holds only the
@@ -61,6 +60,13 @@ const CLIENT_FILE = hostPlatform() === "win32" ? "claude.exe" : "claude";
  * package names its binary claude.exe on every system.
  */
 const NPM_CLIENT = join("node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe");
+/**
+ * How the folder `winget install Anthropic.ClaudeCode` copies the client
+ * into begins, in lower case since Windows' names ignore case: WinGet names
+ * it for the package and the source it came from, such as
+ * `Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe` for its own.
+ */
+const WINGET_PACKAGE_FOLDER = "anthropic.claudecode_";
 
 let cachedExecutable: string | undefined;
 let shellFound: string | undefined;
@@ -87,6 +93,9 @@ export function resetClaudeClientCache(): void {
  * Homebrew on Apple silicon and on Intel, then the Node version managers'
  * global bins. A Finder-launched app sees the login PATH - on a stock Mac
  * just /usr/bin:/bin:/usr/sbin:/sbin - so these are checked before PATH.
+ * On Windows, npm's global folder and WinGet's follow, for an app started
+ * before PATH named them: an install adds its folder only to the PATH of
+ * programs started later, and closing the window leaves the app running.
  */
 export function knownClaudeHomes(env: NodeJS.ProcessEnv = process.env): string[] {
   const home = env.HOME?.trim() || homedir();
@@ -98,12 +107,44 @@ export function knownClaudeHomes(env: NodeJS.ProcessEnv = process.env): string[]
     join(home, ".volta", "bin"),
     join(home, ".npm-global", "bin"),
   ];
-  // npm's global folder on Windows, for an app started before PATH named it.
   if (env.APPDATA?.trim()) homes.push(join(env.APPDATA.trim(), "npm"));
+  homes.push(...wingetHomes(env));
   for (const version of nodeVersionDirs(join(home, ".nvm", "versions", "node"))) {
     homes.push(join(version, "bin"));
   }
   return homes;
+}
+
+/**
+ * Where `winget install Anthropic.ClaudeCode` puts the client, for the
+ * person's own install and for one with `--scope machine`: WinGet's Links
+ * folder, which holds a claude.exe link to the installed client, then the
+ * package's own folder, which WinGet puts on PATH instead where it cannot
+ * make a link (WinGet's portable package spec, microsoft/winget-cli #182).
+ */
+function wingetHomes(env: NodeJS.ProcessEnv): string[] {
+  // i18n-exempt: folder names of WinGet's
+  const roots = [
+    env.LOCALAPPDATA?.trim() ? join(env.LOCALAPPDATA.trim(), "Microsoft", "WinGet") : undefined,
+    env.ProgramFiles?.trim() ? join(env.ProgramFiles.trim(), "WinGet") : undefined,
+  ];
+  // i18n-exempt: folder names of WinGet's
+  return roots.flatMap((root) =>
+    root === undefined ? [] : [join(root, "Links"), ...wingetPackageDirs(join(root, "Packages"))],
+  );
+}
+
+function wingetPackageDirs(root: string): string[] {
+  let names: string[];
+  try {
+    names = readdirSync(root);
+  } catch {
+    return [];
+  }
+  return names
+    .filter((name) => name.toLowerCase().startsWith(WINGET_PACKAGE_FOLDER))
+    .sort()
+    .map((name) => join(root, name));
 }
 
 function nodeVersionDirs(root: string): string[] {
@@ -169,7 +210,7 @@ function findOnPath(env: NodeJS.ProcessEnv): string | undefined {
 
 /** The client's own file in a folder, then the one an npm global install keeps under it. */
 function clientsIn(dir: string): string[] {
-  return [join(dir, CLIENT_FILE), join(dir, NPM_CLIENT)];
+  return [join(dir, hostPlatform() === "win32" ? "claude.exe" : "claude"), join(dir, NPM_CLIENT)];
 }
 
 function isExecutable(path: string): boolean {
