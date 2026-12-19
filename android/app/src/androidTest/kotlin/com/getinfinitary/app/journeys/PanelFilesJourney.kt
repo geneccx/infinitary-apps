@@ -162,10 +162,15 @@ class PanelFilesJourney : TalkJourney() {
     /** A careful plan card comes to Home, is read to its folded section and closes, as when it is answered on the computer. */
     private fun readALongCardUntilItCloses() {
         val plan = home("plan-careful-card")
-        val title = plan.getString("title")
-        val fold = plan.getString("fold")
+        showCard(plan.getString("title"))
+        requireWordsOnPage(plan.getString("fold"), "The plan card reads to its folded section", 20_000)
+        val survey = home("question-card")
+        showCard(survey.getString("title"))
+        requireWordsOnPage(strings(survey.getJSONArray("questions")).last(), "The survey card reads to its last question", 20_000)
+        val google = home("google-question-card")
+        val title = google.getString("title")
         showCard(title)
-        requireWordsOnPage(fold, "The plan card reads to its folded section", 20_000)
+        requireWordsOnPage(google.getString("question"), "Google's question in the body", 20_000)
         home("close-titled", body = title)
         requireThat(waitForGone(By.res("card-title").text(title), 20_000), "The plan card never left Home")
     }
