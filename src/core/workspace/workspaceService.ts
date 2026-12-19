@@ -49,6 +49,7 @@ import {
   requireFolderTakesMerge,
 } from "./localLand";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
+import { clearOtherFormat, type ObjectFormat } from "./objectFormat";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { readBranchHead, readSince } from "./reviewRevision";
 import {
@@ -642,14 +643,25 @@ export class WorkspaceService {
    * Lazily creates the default local-only repo with an initial commit. Two
    * starts at once (a start runs behind the first mate's answer, INF-3060)
    * share one creation, so neither finds the other's half-made repository.
+   * With `format`, the repository is in that object format, as a computer
+   * that runs work keeps the home's commits in its own (`createDefaultRepo`).
    */
-  ensureDefaultRepo(): Promise<string> {
-    if (this.creatingDefaultRepo) return this.creatingDefaultRepo;
+  ensureDefaultRepo(format?: ObjectFormat): Promise<string> {
+    if (this.creatingDefaultRepo)
+      return format
+        ? this.creatingDefaultRepo.then(() => this.ensureDefaultRepo(format))
+        : this.creatingDefaultRepo;
     const dir = this.paths.defaultWorkspaceDir;
-    if (this.defaultRepoReady && existsSync(join(dir, ".git"))) return Promise.resolve(dir);
-    const creating = this.createDefaultRepo(dir)
+    if (
+      this.defaultRepoReady &&
+      existsSync(join(dir, ".git")) &&
+      (!format || format === this.defaultRepoFormat)
+    )
+      return Promise.resolve(dir);
+    const creating = this.createDefaultRepo(dir, format)
       .then((made) => {
         this.defaultRepoReady = true;
+        this.defaultRepoFormat = format;
         return made;
       })
       .finally(() => {
@@ -662,13 +674,25 @@ export class WorkspaceService {
   private creatingDefaultRepo: Promise<string> | undefined;
   /** Set once this run has seen the default repository's first commit. */
   private defaultRepoReady = false;
+  /** The object format this run last made or found the default repository in, when asked one. */
+  private defaultRepoFormat: ObjectFormat | undefined;
 
   /**
    * Makes the default repository, or finishes one an earlier launch stopped
    * before its first commit (INF-3307): a `.git` with no commit has nothing a
-   * task's branch can start from. Each step is safe to run again.
+   * task's branch can start from. Each step is safe to run again. With
+   * `format`, one in the other format is made again while it holds only its
+   * first commit and a commit a home sent before, as an earlier version left
+   * a computer that runs work's, made in that computer's own format
+   * (INF-15853); one holding a task's work is refused (`clearOtherFormat`).
    */
-  private async createDefaultRepo(dir: string): Promise<string> {
+  private async createDefaultRepo(dir: string, format?: ObjectFormat): Promise<string> {
+    if (format && existsSync(join(dir, ".git")))
+      await clearOtherFormat(dir, format, "The default workspace here", async (ref, commit) =>
+        ref === "refs/heads/main"
+          ? (await git(dir, ["rev-list", "--count", commit])) === "1"
+          : ref === SEEDED_REF || ref === OLDER_SEEDED_REF,
+      );
     if (existsSync(join(dir, ".git"))) {
       try {
         await git(dir, ["rev-parse", "--verify", "HEAD^{commit}"]);
@@ -678,7 +702,11 @@ export class WorkspaceService {
       }
     }
     await mkdir(dir, { recursive: true });
-    await git(dir, ["init", "--initial-branch=main"]);
+    await git(dir, [
+      "init",
+      "--initial-branch=main",
+      ...(format ? [`--object-format=${format}`] : []),
+    ]);
     await git(dir, ["config", "user.name", APP_GIT_NAME]);
     await git(dir, ["config", "user.email", APP_GIT_EMAIL]);
     await writeFile(

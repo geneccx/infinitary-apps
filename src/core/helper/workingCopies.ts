@@ -39,6 +39,7 @@ import {
   renamedFrom,
   unpushedPast,
 } from "../workspace/git";
+import { clearOtherFormat } from "../workspace/objectFormat";
 import { branchOfTask, defaultTaskBranch, taskBranches } from "../workspace/taskBranches";
 import { type MovedFolders, packWork, readManifest, unpackWork } from "../workspace/workMove";
 import {
@@ -385,14 +386,16 @@ export class WorkingCopies {
    * (`inf:working-copy:seed`): the commit named is asked for first, then the
    * bundle's pieces gather outside the working copy and, once whole and
    * matching its digest, are fetched into `SEEDED_REF` of this computer's
-   * own default workspace, never its checked-out branch.
+   * own default workspace, never its checked-out branch. That workspace is
+   * kept in the object format the commit is written in, which the home's
+   * git chose and this computer's may not have.
    */
   seed(
     request: WorkOrderRequest<"inf:working-copy:seed">[0],
   ): Promise<WorkOrderResponse<"inf:working-copy:seed">> {
     const { task, sha, piece } = request;
     return this.serial(`${task}:seed`, async () => {
-      const repo = await this.workspace.ensureDefaultRepo();
+      const repo = await this.workspace.ensureDefaultRepo(objectFormatOf(sha));
       if (!piece) {
         const seeded = await commitOf(repo, SEEDED_REF);
         if (seeded === sha) return { outcome: "have" as const };
@@ -495,17 +498,28 @@ export class WorkingCopies {
    * The repository here for a project the home keeps only on itself: empty
    * at first, so the home's bundle carries every commit a moved task needs,
    * and made in the object format `commit`, one of the project's, is written
-   * in, as a bundle fetches only into a repository of its own format.
+   * in, as a bundle fetches only into a repository of its own format. One a
+   * move that failed before left in the other format is made again while it
+   * still holds no ref (INF-15853), one move of the project at a time.
    */
   private async localProject(repoId: string, commit: string): Promise<string> {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(repoId)) throw new Error(`No project is named ${repoId}.`);
     const dir = join(this.reposDir, `local-${repoId}`);
-    if (!existsSync(dir)) {
-      await mkdir(this.reposDir, { recursive: true, mode: 0o700 });
-      const format = objectFormatOf(commit);
-      await git(this.reposDir, ["init", "--quiet", "--bare", `--object-format=${format}`, dir]);
-    }
-    return dir;
+    const format = objectFormatOf(commit);
+    return this.serial(`local-project:${repoId}`, async () => {
+      if (existsSync(dir))
+        await clearOtherFormat(
+          dir,
+          format,
+          "The repository here for this project",
+          async () => false,
+        );
+      if (!existsSync(dir)) {
+        await mkdir(this.reposDir, { recursive: true, mode: 0o700 });
+        await git(this.reposDir, ["init", "--quiet", "--bare", `--object-format=${format}`, dir]);
+      }
+      return dir;
+    });
   }
 
   /**

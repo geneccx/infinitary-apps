@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "projectless-tasks-across-object-formats",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Tasks with no project start on a computer whose Git uses another format",
+      "body": "A task with no project could not start on a computer that runs work when that computer's Git made SHA-256 repositories by default and your own computer's Git did not, or the other way round: your workspace could not be copied there. That computer now keeps its workspace in your computer's format, and remakes one it had made in the other format before, so the task starts. Moving a task there for a project kept only on your own computer also works again after an earlier move failed this way.",
+      "noPicture": "Nothing new appears on screen: a task that stopped at its start now starts.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

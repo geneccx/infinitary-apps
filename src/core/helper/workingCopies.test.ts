@@ -16,7 +16,12 @@ import { bundleRef, takeBundle } from "../workspace/bundles";
 import * as gitModule from "../workspace/git";
 import { git } from "../workspace/git";
 import { packWork } from "../workspace/workMove";
-import { keptRefFor, keptRefsFor, WorkspaceService } from "../workspace/workspaceService";
+import {
+  keptRefFor,
+  keptRefsFor,
+  SEEDED_REF,
+  WorkspaceService,
+} from "../workspace/workspaceService";
 import { WorkingCopies } from "./workingCopies";
 
 /**
@@ -94,6 +99,62 @@ function readBundle(copies: WorkingCopies, task: string, ref: "branch" | "kept",
   }
   writeFileSync(into, Buffer.concat(parts));
   return into;
+}
+
+/**
+ * Runs `run` as on a computer whose git makes `format` repositories by
+ * default: `GIT_DEFAULT_HASH` outranks `init.defaultObjectFormat`, and every
+ * git the app runs reads this process's environment.
+ */
+async function gitMaking<T>(format: "sha1" | "sha256", run: () => Promise<T>): Promise<T> {
+  const before = process.env.GIT_DEFAULT_HASH;
+  process.env.GIT_DEFAULT_HASH = format;
+  try {
+    return await run();
+  } finally {
+    if (before === undefined) delete process.env.GIT_DEFAULT_HASH;
+    else process.env.GIT_DEFAULT_HASH = before;
+  }
+}
+
+/** The copy keeper a computer whose data folder is `dataDir` keeps its default workspace with. */
+function keeperIn(dataDir: string): WorkspaceService {
+  return new WorkspaceService(
+    {
+      worktreesDir: join(dataDir, "worktrees"),
+      worktreeTrashDir: join(dataDir, "worktree-trash"),
+      worktreePoolDir: join(dataDir, "worktree-pool"),
+      defaultWorkspaceDir: join(dataDir, "default-workspace"),
+    },
+    { pool: false },
+  );
+}
+
+/** The home's default workspace, as the home makes it with a git that makes `format` repositories. */
+function homeWorkspace(format: "sha1" | "sha256"): Promise<string> {
+  const root = scratchDir("infinitary-copies-home-");
+  return gitMaking(format, () => keeperIn(root).ensureDefaultRepo());
+}
+
+/**
+ * Sends the home's default workspace here as the home does
+ * (`PlacedCopies.seed`): its commit asked for first, then a bundle of what
+ * this computer lacks, in pieces. Answers the commit sent.
+ */
+async function seedFrom(home: string, copies: WorkingCopies, task: string): Promise<string> {
+  const sha = await git(home, ["rev-parse", "HEAD"]);
+  const asked = await copies.seed({ task, sha });
+  if (asked.outcome === "have") return sha;
+  const file = join(scratchDir("infinitary-copies-seed-"), "seed.bundle");
+  const made = await bundleRef(home, "HEAD", asked.have ?? [], file);
+  if (!made.bundle) throw new Error("The home made no bundle.");
+  const bytes = readFileSync(file);
+  for (let offset = 0; offset < bytes.length; offset += PLACED_COPY_CHUNK_BYTES) {
+    const data = bytes.subarray(offset, offset + PLACED_COPY_CHUNK_BYTES).toString("base64");
+    const sent = await copies.seed({ task, sha, piece: { ...made.bundle, offset, data } });
+    if (sent.outcome === "ready") return sha;
+  }
+  throw new Error("The workspace did not arrive whole.");
 }
 
 describe("the working copies a computer that runs work keeps", () => {
@@ -967,45 +1028,71 @@ describe("the working copies a computer that runs work keeps", () => {
 
   // Outside issue #2119: a project whose repository uses SHA-256 works on a
   // computer that runs work, and a bundle fetches only into a repository of
-  // its own object format.
-  it("takes a moved task whose project is kept on the home only and uses SHA-256", async () => {
-    const root = scratchDir("infinitary-copies-local-sha256-");
-    const home = join(root, "meter");
-    mkdirSync(home);
-    await git(home, ["init", "--quiet", "--object-format=sha256", "--initial-branch=main"]);
-    writeFileSync(join(home, "meter.ts"), "export const unit = 'kWh';\n");
-    const start = await commitAll(home, "chore: start the meter");
-    const cwd = join(root, "task");
-    await git(home, ["worktree", "add", "--quiet", "-b", "fm/task-t-meter", cwd]);
-    writeFileSync(join(cwd, "meter.ts"), "export const unit = 'Wh';\n");
-    const head = await commitAll(cwd, "fix: meter unit");
-    const packFile = join(root, "move.pack");
-    const { pack } = await packWork(cwd, "fm/task-t-meter", {}, packFile);
-    const { copies } = computer();
-    const project = { local: "repo-meter", base: { branch: "main", sha: start } };
-    expect(
-      await copies.moveIn({ orderId: "move-in:t-meter:1", task: "t-meter", project, head }, {}, {}),
-    ).toEqual({ outcome: "need", have: [] });
-    const bundleFile = join(root, "move.bundle");
-    const made = await bundleRef(home, "refs/heads/fm/task-t-meter", [], bundleFile);
-    if (!made.bundle) throw new Error("The home made no bundle.");
-    const ready = await copies.moveIn(
-      {
-        orderId: "move-in:t-meter:2",
-        task: "t-meter",
-        project,
-        head,
-        bundle: { name: "move.bundle", ...made.bundle },
-        pack: { name: "move.pack", ...pack },
-      },
-      { bundle: bundleFile, pack: packFile },
-      {},
-    );
-    expect(ready).toMatchObject({ outcome: "ready", branch: "fm/task-t-meter" });
-    const dir = ready.outcome === "ready" ? ready.dir : "";
-    expect(await git(dir, ["rev-parse", "--show-object-format"])).toBe("sha256");
-    expect(await git(dir, ["rev-parse", "HEAD"])).toBe(head);
-  });
+  // its own object format. INF-15853: a move that failed before that fix
+  // left the project's repository here empty in SHA-1, and every later move
+  // of the project reused it and failed the same way.
+  it.each([
+    { left: false, here: "with no repository of it here yet" },
+    { left: true, here: "over the empty SHA-1 repository a failed move left here" },
+  ])(
+    "takes a moved task whose project is kept on the home only and uses SHA-256, $here",
+    async ({ left }) => {
+      const root = scratchDir("infinitary-copies-local-sha256-");
+      const home = join(root, "meter");
+      mkdirSync(home);
+      await git(home, ["init", "--quiet", "--object-format=sha256", "--initial-branch=main"]);
+      writeFileSync(join(home, "meter.ts"), "export const unit = 'kWh';\n");
+      const start = await commitAll(home, "chore: start the meter");
+      const cwd = join(root, "task");
+      await git(home, ["worktree", "add", "--quiet", "-b", "fm/task-t-meter", cwd]);
+      writeFileSync(join(cwd, "meter.ts"), "export const unit = 'Wh';\n");
+      const head = await commitAll(cwd, "fix: meter unit");
+      const packFile = join(root, "move.pack");
+      const { pack } = await packWork(cwd, "fm/task-t-meter", {}, packFile);
+      const { dataDir, copies } = computer();
+      const bundleFile = join(root, "move.bundle");
+      const made = await bundleRef(home, "refs/heads/fm/task-t-meter", [], bundleFile);
+      if (!made.bundle) throw new Error("The home made no bundle.");
+      if (left) {
+        // As the version before #2119's fix made it, with a git that makes SHA-1
+        // repositories, and as its fetch of the home's bundle then left it.
+        const leftover = join(dataDir, "repos", "local-repo-meter");
+        mkdirSync(join(dataDir, "repos"));
+        await gitMaking("sha1", () =>
+          git(join(dataDir, "repos"), ["init", "--quiet", "--bare", leftover]),
+        );
+        const to = "refs/infinitary/sources/t-meter-move";
+        await expect(
+          takeBundle(leftover, bundleFile, made.bundle, "refs/heads/fm/task-t-meter", to, head),
+        ).rejects.toThrow();
+        expect(await git(leftover, ["rev-parse", "--show-object-format"])).toBe("sha1");
+      }
+      const project = { local: "repo-meter", base: { branch: "main", sha: start } };
+      expect(
+        await copies.moveIn(
+          { orderId: "move-in:t-meter:1", task: "t-meter", project, head },
+          {},
+          {},
+        ),
+      ).toEqual({ outcome: "need", have: [] });
+      const ready = await copies.moveIn(
+        {
+          orderId: "move-in:t-meter:2",
+          task: "t-meter",
+          project,
+          head,
+          bundle: { name: "move.bundle", ...made.bundle },
+          pack: { name: "move.pack", ...pack },
+        },
+        { bundle: bundleFile, pack: packFile },
+        {},
+      );
+      expect(ready).toMatchObject({ outcome: "ready", branch: "fm/task-t-meter" });
+      const dir = ready.outcome === "ready" ? ready.dir : "";
+      expect(await git(dir, ["rev-parse", "--show-object-format"])).toBe("sha256");
+      expect(await git(dir, ["rev-parse", "HEAD"])).toBe(head);
+    },
+  );
 
   it("gives a task with no project a working copy of the computer's own local workspace", async () => {
     const { dataDir, copies } = computer();
@@ -1018,6 +1105,70 @@ describe("the working copies a computer that runs work keeps", () => {
     ).toBe(realpathSync(join(dataDir, "default-workspace", ".git")));
     // The computer's own local workspace lives nowhere else.
     expect(await copies.status("t-local")).toMatchObject({ present: true, origin: null });
+  });
+
+  // INF-15853: a computer that runs work made its default workspace in its
+  // own git's object format, so when the home's git makes the other one the
+  // home's workspace could not be fetched into it, and no task with no
+  // project started there.
+  it.each([
+    { home: "sha256", there: "sha1" },
+    { home: "sha1", there: "sha256" },
+  ] as const)(
+    "starts a task with no project from a home whose git makes $home repositories, on one whose git makes $there",
+    async ({ home, there }) => {
+      const workspace = await homeWorkspace(home);
+      expect(await git(workspace, ["rev-parse", "--show-object-format"])).toBe(home);
+      const { copies } = computer();
+      const made = await gitMaking(there, async () =>
+        copies.prepare("t-local", undefined, await seedFrom(workspace, copies, "t-local")),
+      );
+      expect(await git(made.dir, ["rev-parse", "--show-object-format"])).toBe(home);
+      expect(await git(made.dir, ["rev-parse", "HEAD"])).toBe(
+        await git(workspace, ["rev-parse", "HEAD"]),
+      );
+    },
+  );
+
+  // INF-15853: an earlier version made the default workspace here in this
+  // computer's own format at the home's first seed, which then failed, so
+  // every later task with no project failed against it too.
+  it("makes again a default workspace an earlier version made in the other format, holding only its first commit", async () => {
+    const workspace = await homeWorkspace("sha256");
+    const sha = await git(workspace, ["rev-parse", "HEAD"]);
+    const { dataDir, copies } = computer();
+    const left = await gitMaking("sha1", () => keeperIn(dataDir).ensureDefaultRepo());
+    const file = join(scratchDir("infinitary-copies-seed-"), "seed.bundle");
+    const made = await bundleRef(workspace, "HEAD", [], file);
+    if (!made.bundle) throw new Error("The home made no bundle.");
+    await expect(takeBundle(left, file, made.bundle, "HEAD", SEEDED_REF, sha)).rejects.toThrow();
+    expect(await git(left, ["rev-parse", "--show-object-format"])).toBe("sha1");
+
+    const there = await gitMaking("sha1", async () =>
+      copies.prepare("t-local", undefined, await seedFrom(workspace, copies, "t-local")),
+    );
+    expect(await git(there.dir, ["rev-parse", "--show-object-format"])).toBe("sha256");
+    expect(await git(there.dir, ["rev-parse", "HEAD"])).toBe(sha);
+  });
+
+  // INF-15853: making the default workspace again in the home's format must
+  // never take a task's work with it, as when the home's own workspace was
+  // made again by a git that makes the other format.
+  it("keeps a default workspace in the other format that holds a task's work, and says why it cannot take the home's", async () => {
+    const { copies } = computer();
+    const before = await homeWorkspace("sha1");
+    const { dir } = await gitMaking("sha1", async () =>
+      copies.prepare("t-before", undefined, await seedFrom(before, copies, "t-before")),
+    );
+    writeFileSync(join(dir, "notes.md"), "the task's notes\n");
+    const work = await commitAll(dir, "docs: the task's notes");
+
+    const after = await homeWorkspace("sha256");
+    await expect(seedFrom(after, copies, "t-after")).rejects.toThrow(
+      "The default workspace here holds work in SHA-1, and the home's is SHA-256",
+    );
+    expect(await git(dir, ["rev-parse", "HEAD"])).toBe(work);
+    expect(readFileSync(join(dir, "notes.md"), "utf8")).toBe("the task's notes\n");
   });
 
   it("writes an artifact into the working copy once every piece is there, and never over one already there", async () => {

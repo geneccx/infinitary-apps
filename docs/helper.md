@@ -1261,6 +1261,8 @@ The home's own working copies and each computer's that runs work go by the same 
 - **Seeding.**
   `inf:working-copy:seed` keeps the home's default workspace, which only a task with no project works in, in this computer's own: the commit is asked for first, answered `have` when this computer holds it, else `need` with the commits it holds that the bundle may leave out, and the bundle then arrives in pieces the way an artifact does.
   Once whole and matching its digest it is fetched into `refs/infinitary/home-main` (`SEEDED_REF`), never this computer's checked-out branch, so a default workspace made here before shares no history with it and is left alone.
+  This computer keeps its default workspace in the object format the home's commit id is written in, SHA-256 for 64 hex digits and SHA-1 otherwise, whatever format its own git makes, as a bundle fetches only into a repository of its own format.
+  One in the other format, as an earlier version made it in this computer's own, is made again while it holds only its first commit and a commit a home sent before (`clearOtherFormat`, `src/core/workspace/objectFormat.ts`); one holding a task's work is kept, and the seed is refused in words, "The default workspace here holds work in SHA-1, and the home's is SHA-256; git moves commits only between repositories of one object format."
   What a computer seeded before the Infinitary rename, under `refs/fm3000/home-main`, still counts as the commit it holds and as merged work.
   `inf:working-copy:prepare` then names that commit as `seed`, and the working copy starts at it.
   `SEEDED_REF` counts as merged work where this computer reads what a working copy holds that never merged, so only the task's own commits are kept and brought home.
@@ -1683,6 +1685,7 @@ The app asks a move itself only when the hours a standing direction gives a comp
   A refusal says which, such as "Mac mini is not signed in to github.com, where meter lives."
   A project kept on this computer only, or cloned from a folder of this computer, moves too: it has no address the destination can clone, so its commits cross in a bundle of the whole branch into an empty project there (`local`, `WorkingCopies.localProject`), which then starts on the branch a local merge lands in on this computer, its default branch (`landingBranch`), at the commit the task's branch left it at (`base`), so the copy there is read and removed as a clone's is.
   That empty project is made in the object format the `base` commit id is written in, SHA-256 or SHA-1, as a bundle fetches only into a repository of its own format.
+  One a move that failed before left there in the other format is made again while it holds no ref, and refused in words otherwise.
   The record offers Move to a computer only while the task may move and another computer is on the list (`TaskView.movable`), and its picker lists every other computer, with why one cannot take the task now (`inf:task:move-options`).
 - **A safe pause.**
   The ask is kept on the record as `WorkShape.computer_move` (`ComputerMove`) in phase `waiting`, so a quit finds it.
