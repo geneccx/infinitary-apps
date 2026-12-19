@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "long-record-window-link",
+      "kind": "fix",
+      "area": "other",
+      "title": "The window stays connected to your first mate on a long history",
+      "body": "When your first mate's history held many tasks, the window could lose its connection to the first mate many times a minute after it opened, so tasks, cards and the feed kept failing to load and a message you sent could be refused. The window now stays connected while it loads them all at once, and so does another computer or phone that loads them.",
+      "noPicture": "No view looks different: the window keeps its connection instead of dropping it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

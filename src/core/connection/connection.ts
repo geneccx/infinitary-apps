@@ -1419,18 +1419,28 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   /**
    * More than `maxBufferedBytes` waits to reach it, here and in the socket. The
    * one order in the outbox counts for at most the half pacing leaves it: it may
-   * be a whole frame, past the limit, as the personal set is.
+   * be a whole frame, past the limit, as the personal set is. Answers to its own
+   * requests waiting here count for nothing: a cut only has it ask them again,
+   * so a view that reads everything again on each reconnect, as a window on a
+   * long record does, would be cut over and over. Pushes still count, and the
+   * heartbeat still cuts a device that goes silent.
    */
   function behind(client: Client): boolean {
     const order = client.out.waitingOrder;
     const room = Math.min(order, maxBufferedBytes - pacing.aheadBytes);
-    return client.ws.bufferedAmount + client.out.waiting - order + room > maxBufferedBytes;
+    const answers = client.out.waitingAnswers;
+    return (
+      client.ws.bufferedAmount + client.out.waiting - answers - order + room > maxBufferedBytes
+    );
   }
 
   /** Who a cut's words name: the local door's client, or a connection's role and the device's kind. */
   function whoIs(client: Client): string {
     if (client.local) return "a local client";
-    return `${client.role ? `a ${client.role}` : "an unwelcomed"} connection from a ${client.device.kind}`;
+    const device = { mac: "a Mac", work: "a work computer", view: "a view device" }[
+      client.device.kind
+    ];
+    return `${client.role ? `a ${client.role}` : "an unwelcomed"} connection from ${device}`;
   }
 
   /** What waited for a client cut as behind, so the home's log names what filled it. */

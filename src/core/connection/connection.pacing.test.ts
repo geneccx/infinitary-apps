@@ -1,8 +1,9 @@
 import { once } from "node:events";
 import { Readable, Writable } from "node:stream";
 import { cardSchema } from "@shared/cards";
-import { FETCH_SOURCE_PATH } from "@shared/connection";
+import { CONNECTION_CLOSE, FETCH_SOURCE_PATH } from "@shared/connection";
 import type { DeviceGrant } from "@shared/devices";
+import type { TaskBoard } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
 import type { WebSocket } from "ws";
 import { connectClient } from "../../../tests/helpers/connectionClient";
@@ -356,6 +357,73 @@ describe("pacing and liveness", () => {
     await answeringDevice.close();
     silentSocket?.resume();
     await silentDevice.closed;
+  });
+
+  // INF-15678: on a long record the window's reload asked the whole board several times at once, about 21.5 MB
+  // each, and the home cut it as behind on those answers, so it read everything again and was cut again, about
+  // twenty times a minute. Scaled down: three answers each three quarters of a 256 KiB limit, and a push behind them.
+  it("keeps a view that asks long reads together past the limit, and answers each whole", async () => {
+    const limit = 256 * 1024;
+    // Each id is 14 bytes in the answer's JSON, quoted and with its comma.
+    const done = Array.from(
+      { length: Math.floor((limit * 0.75) / 14) },
+      (_, i) => `task-${String(i).padStart(6, "0")}`,
+    );
+    const board: TaskBoard = {
+      seq: 1,
+      at: 1,
+      projects: [],
+      tasks: [],
+      links: [],
+      closedLeftOut: { done: { harbour: done } },
+    };
+    const core = standInCore();
+    let answered = 0;
+    const dispatch = (async (channel, args, actor) => {
+      if (channel !== "inf:tasks:board") return core.dispatch(channel, args, actor);
+      answered++;
+      return board;
+    }) as CoreDispatch;
+    const problems: string[] = [];
+    const at = await home({
+      dispatch,
+      maxBufferedBytes: limit,
+      onProblem: (text) => problems.push(text),
+    });
+    const grant = await at.join();
+    const device = await connectClient(grant);
+    const reads = [1, 2, 3].map(() => device.invoke("inf:tasks:board", []));
+    await expect.poll(() => answered).toBe(3);
+    at.events.emit("inf:models:changed", { ok: true });
+    const heard = await Promise.race([
+      device.closed.then((code) => ({ closed: code })),
+      Promise.all(reads).then((answers) => ({ answers })),
+    ]);
+    expect(problems).toEqual([]);
+    expect(heard).toEqual({ answers: [board, board, board] });
+    await device.push((pushed) => pushed.channel === "inf:models:changed");
+    await device.close();
+  });
+
+  // Answers count for nothing toward the limit, so a device is cut as behind only on pushes. This heartbeat is
+  // too slow to cut it first; past the half the pacing lets go ahead, the pushes wait in its outbox.
+  it("cuts a device as behind on pushes it does not read, naming what waited", async () => {
+    const problems: string[] = [];
+    const at = await home({
+      heartbeatMs: 60_000,
+      maxBufferedBytes: 256 * 1024,
+      onProblem: (text) => problems.push(text),
+    });
+    const grant = await at.join();
+    const frozen = await pausedDevice(grant);
+    const text = "The pilot boat came in on the evening tide. ".repeat(800);
+    for (let i = 0; i < 40 && problems.length === 0; i++)
+      at.events.emit("inf:event", { type: "firstmate_reply", text });
+    expect(problems).toEqual([
+      expect.stringMatching(/^cut a view connection from a view device as behind: .*pushes/),
+    ]);
+    frozen.ws.resume();
+    expect(await frozen.closed).toBe(CONNECTION_CLOSE.behind);
   });
 
   it("still cuts a device that stops reading, though the home has more to send it", async () => {
