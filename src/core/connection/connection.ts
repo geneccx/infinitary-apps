@@ -309,6 +309,8 @@ const asksLightBoard = (args: unknown): boolean =>
   Array.isArray(args) && (args[0] as { closed?: unknown } | null)?.closed === false;
 
 const mebibytes = (bytes: number): string => `${(bytes / 2 ** 20).toFixed(1)} MiB`;
+// i18n-exempt: the home's log words, which only a developer reads
+const DEVICE_WORDS = { mac: "a Mac", work: "a work computer", view: "a view device" } as const;
 
 /** The heartbeat's own timer: an interval that never keeps the process running. */
 function beatOnWallClock(beat: () => void, ms: number): () => void {
@@ -1323,6 +1325,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         for (const client of clients) {
           const heard = beat(client.heart, client.wire.bytesRead, client.welcomed);
           if (heard === "silent") {
+            // i18n-exempt: the home's log line, which only a developer reads
             onProblem(`cut ${whoIs(client)} as silent: nothing heard for ${heartbeatMs / 1000} s`);
             client.closing = true;
             client.ws.terminate();
@@ -1436,11 +1439,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
 
   /** Who a cut's words name: the local door's client, or a connection's role and the device's kind. */
   function whoIs(client: Client): string {
-    if (client.local) return "a local client";
-    const device = { mac: "a Mac", work: "a work computer", view: "a view device" }[
-      client.device.kind
-    ];
-    return `${client.role ? `a ${client.role}` : "an unwelcomed"} connection from ${device}`;
+    // i18n-exempt: the home's log words, which only a developer reads
+    return client.local
+      ? "a local client"
+      : `${client.role ? `a ${client.role}` : "an unwelcomed"} connection from ${DEVICE_WORDS[client.device.kind]}`;
   }
 
   /** What waited for a client cut as behind, so the home's log names what filled it. */
@@ -1449,11 +1451,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const parts = Object.entries(by)
       .filter(([, bytes]) => bytes > 0)
       .map(([kind, bytes]) => `${kind} ${mebibytes(bytes)}`);
+    // i18n-exempt: the home's log line, which only a developer reads
     return `${mebibytes(client.ws.bufferedAmount)} in its socket and ${mebibytes(client.out.waiting)} in its outbox (${parts.join(", ") || "nothing"}), past ${mebibytes(maxBufferedBytes)}`;
   }
 
   function cut(client: Client, code: number, reason: string) {
     if (client.closing) return;
+    // i18n-exempt: the home's log line, which only a developer reads
     if (code === CONNECTION_CLOSE.behind)
       onProblem(`cut ${whoIs(client)} as behind: ${behindWords(client)}`);
     client.closing = true;
