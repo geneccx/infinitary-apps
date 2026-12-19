@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-panel-page-reads-whole",
+      "reason": "On Android a panel's page, in the Panels tab or as a panel's card on Home, starts its accessibility before it loads, so TalkBack and the Android journeys read the panel's own words every time instead of sometimes only its title after night mode changes; no Android build is released to anyone yet, so nobody using Infinitary can see it."
+    }
+  ]
+}
