@@ -190,6 +190,23 @@ export class Outbox {
     return this.written - this.answered;
   }
 
+  /** Of `waiting`, the bytes of each kind of frame, which a cut as behind names. */
+  waitingByKind(): Record<"answers" | "pushes" | "live" | "other", number> {
+    const by = { answers: 0, pushes: 0, live: 0, other: 0 };
+    for (const frame of this.queue) {
+      const kind =
+        frame.about === "result"
+          ? "answers"
+          : frame.about === "live"
+            ? "live"
+            : typeof frame.about === "object"
+              ? "pushes"
+              : "other";
+      for (const piece of frame.pieces) by[kind] += piece.data.length;
+    }
+    return by;
+  }
+
   /**
    * Sends one text frame, in pieces if it is longer than one: the pieces of
    * one message, or, to a device that reads parts, a header and then each
