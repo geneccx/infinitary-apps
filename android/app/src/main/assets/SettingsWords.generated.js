@@ -22204,6 +22204,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     source: _enum(["builtin", "installed", "personal", "project"])
   });
+  const placedTaskIdSchema = string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+  string().min(1).max(128);
+  const commitSchema = string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/);
+  object({
+    task: placedTaskIdSchema,
+    headSha: commitSchema,
+    /** The last base assigned to this copy; refuse to replace any other commits. */
+    previousHead: commitSchema.optional()
+  });
+  string().min(1).max(4096);
+  object({ ok: literal(true) });
   function isWorkingBranchName(name) {
     if (name.length < 1 || name.length > 250) return false;
     if (name.startsWith("-") || name.startsWith("/") || name.endsWith("/") || name.endsWith("."))
@@ -22272,7 +22283,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     workingBranch: string().optional()
   });
   strictObject({
-    commit: string().regex(/^[0-9a-f]{40}$/),
+    commit: commitSchema,
     at: number(),
     settings: projectFileSettingsSchema
   });

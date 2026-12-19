@@ -272375,6 +272375,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     strictObject({ ok: literal(false), refused: abilityRefusalSchema })
   ]);
   const deviceMakeSchema = _enum(["link", "command", "user-command"]);
+  const placedTaskIdSchema = string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+  string().min(1).max(128);
+  const commitSchema = string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/);
+  object({
+    task: placedTaskIdSchema,
+    headSha: commitSchema,
+    /** The last base assigned to this copy; refuse to replace any other commits. */
+    previousHead: commitSchema.optional()
+  });
+  string().min(1).max(4096);
+  object({ ok: literal(true) });
   const TERMINAL_OUTPUT_CHARS = 16e3;
   const INVISIBLE = new RegExp("^\\p{Default_Ignorable_Code_Point}$", "u");
   function refusedCharacter(code, allowLines) {
@@ -272438,11 +272449,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           message: "a version pins a folder: name the folder it must be at, or leave version out"
           // i18n-exempt: a refusal served to the model stays English
         });
-      if (!/^[0-9a-f]{40}$/.test(terminal.version))
+      if (!commitSchema.safeParse(terminal.version).success)
         ctx.addIssue({
           code: "custom",
           path: ["version"],
-          message: "the version is a full 40-character commit id from git rev-parse"
+          message: "the version is a full commit id from git rev-parse: 40 hex characters, or 64 in a SHA-256 repository"
+          // i18n-exempt: a refusal served to the model stays English
         });
     }
     if (new Set(terminal.on).size !== terminal.on.length)
@@ -284328,7 +284340,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     workingBranch: string().optional()
   });
   strictObject({
-    commit: string().regex(/^[0-9a-f]{40}$/),
+    commit: commitSchema,
     at: number(),
     settings: projectFileSettingsSchema
   });

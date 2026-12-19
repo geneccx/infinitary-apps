@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { commitSchema } from "./workIdentity";
+import { commitSchema } from "./workIdentity.ts";
 
 /**
  * A step only the captain can do that runs in their own terminal
@@ -125,7 +125,7 @@ export const requiredActionTerminalSchema: z.ZodType<RequiredActionTerminal> = z
           code: "custom",
           path: ["version"],
           message:
-            "the version is a full commit id from git rev-parse: 40 hex characters, or 64 in a SHA-256 repository",
+            "the version is a full commit id from git rev-parse: 40 hex characters, or 64 in a SHA-256 repository", // i18n-exempt: a refusal served to the model stays English
         });
     }
     if (new Set(terminal.on).size !== terminal.on.length)
