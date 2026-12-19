@@ -168,10 +168,10 @@ class PanelPage(
         view = web
         // Chromium's Android accessibility (System WebView 133 among others) remembers which nodes it shows as leaves by
         // their memory address, and forgets only when a node's children change in a WebView whose accessibility has
-        // started. A page made again, as each one is when night mode changes, is first asked about once it has loaded and
-        // drawn, so its frame could take a closed page's node's "a leaf, no children" answer: the panel's buttons stand
-        // drawn, but TalkBack and the journeys read only the frame's title. Started before the page loads, the load's own
-        // changes clear those answers, as for a card body (CardBody).
+        // started. A page first asked about only once it has loaded and drawn, as a card's page often is after a night mode
+        // change makes it again, could take a closed page's "a leaf, no children" answer for its frame: the panel's buttons
+        // stand drawn, but TalkBack and the journeys read only the frame's title. Started before the page loads, the load's
+        // own changes clear those answers, as a card body's do (CardBody).
         if (context.getSystemService(AccessibilityManager::class.java)?.isEnabled == true) web.getAccessibilityNodeProvider()
         load()
         return web

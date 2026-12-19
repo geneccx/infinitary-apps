@@ -1,6 +1,11 @@
 package com.getinfinitary.app.journeys
 
+import android.graphics.Point
+import android.graphics.Rect
 import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import org.json.JSONObject
@@ -17,17 +22,20 @@ import java.security.MessageDigest
  *
  * Data: the test home's real core serves the panel-files fixture (tests/fixtures/panel-files/reports) as a panel of the
  * captain's own, whose server kept a harbour tide report, a PDF of two pieces, through the real `context.files.keep`; the
- * phone reads it through the real core's `inf:plugins:kept-file`.
+ * phone reads it through the real core's `inf:plugins:kept-file`. The long card is the careful plan card the test home
+ * raises (`raisePlanCarefulCard`, tests/helpers/phoneCrewCards.ts).
  * Completion: with the first piece held, the strip shows from the press waiting for the computer with Cancel, and Cancel
  * takes it away and the page hears no; with the second piece held, the strip names the file with how much arrived, a
  * progress bar and Cancel, and Cancel removes the part file while the computer still holds the piece; a piece the
  * computer refuses leaves the name and size with the computer's words and opens nothing; a file the panel never kept
  * leaves the computer's words, opens nothing and the page hears no; Show opens the whole report in another app's window,
- * its copy matching the report's sha256, and the copy goes once that window closes; the panel's card on Home does the same.
+ * its copy matching the report's sha256, and the copy goes once that window closes; the panel's card on Home does the same,
+ * and its Show reaches accessibility each time the card comes back after a long card closed.
  *
  * Where Android departs from the iPhone (docs/android.md, "Files a panel shows"): the report opens in another app's
  * window, the system's viewer or its share sheet, as a card's file does (`CardsFilesJourney`), so the journey reads the
- * copy's bytes rather than the viewer's page, and the share sheet belongs to that window.
+ * copy's bytes rather than the viewer's page, and the share sheet belongs to that window. The card's rounds after a closed
+ * card are Android's alone: the iPhone's web view keeps no answers from a closed page (`cardReadsAfterACardCloses`).
  */
 @RunWith(AndroidJUnit4::class)
 class PanelFilesJourney : TalkJourney() {
@@ -108,6 +116,7 @@ class PanelFilesJourney : TalkJourney() {
         tap(By.res("panel-button-phone-reports-shelf"), 20_000)
         requireVisible(By.res("panel-card-phone-reports-shelf"), "the shelf card on Home", 20_000)
         requireWordsOnPage("Show $name", "The shelf card draws its Show", 60_000)
+        cardReadsAfterACardCloses("Show $name")
         // Android makes the window again for a new appearance, which ends a read in progress, so both are taken first.
         appearances("panel-card-file", By.res("panel-card-phone-reports-shelf"), "the shelf card")
         requireWordsOnPage("Show $name", "The shelf card draws its Show again", 60_000)
@@ -124,6 +133,63 @@ class PanelFilesJourney : TalkJourney() {
         noCopies("The card's viewer closed and left its copy")
         tap(By.res("panel-card-hide"))
         home("panel-reports-remove")
+    }
+
+    /**
+     * The shelf card's page reads whole each time it comes back to Home after a long card closed, with nothing reading it
+     * until it drew, as when night mode makes the card's page again (docs/android.md, "Panels"). On Android System WebView
+     * 133 such a page's frame could take a closed page's "a leaf, no children" answer: Show stood drawn while
+     * accessibility read only the frame's title, which failed "The shelf card draws its Show again".
+     */
+    private fun cardReadsAfterACardCloses(show: String) {
+        val shelf = By.res("panel-card-phone-reports-shelf")
+        val place = requireVisible(shelf, "the shelf card on Home").visibleBounds
+        val size = pageSizeIn(place) ?: error("No page drawn in the shelf card at $place")
+        val missed = mutableListOf<Int>()
+        repeat(CARD_ROUNDS) { round ->
+            tap(By.res("panel-card-hide"))
+            requireThat(waitForGone(shelf), "The shelf card never left Home")
+            readALongCardUntilItCloses()
+            pressCtrl(KeyEvent.KEYCODE_4)
+            tap(By.res("panel-button-phone-reports-shelf"), 20_000)
+            // Read through the app's views alone: any accessibility read would start the page's own before it drew.
+            requireThat(soon(30_000) { shownPageSizes().contains(size) }, "The shelf card's page never drew again at $size")
+            if (!soon(READ_MS) { device.hasObject(By.text(show)) || allWords().any { it.first == show } }) missed += round
+        }
+        requireThat(missed.isEmpty(), "The shelf card drew its Show, but accessibility never read it in rounds $missed of $CARD_ROUNDS")
+    }
+
+    /** A careful plan card comes to Home, is read to its folded section and closes, as when it is answered on the computer. */
+    private fun readALongCardUntilItCloses() {
+        val plan = home("plan-careful-card")
+        val title = plan.getString("title")
+        val fold = plan.getString("fold")
+        showCard(title)
+        requireWordsOnPage(fold, "The plan card reads to its folded section", 20_000)
+        home("close-titled", body = title)
+        requireThat(waitForGone(By.res("card-title").text(title), 20_000), "The plan card never left Home")
+    }
+
+    /** The width and height in pixels of the page drawn in [place], read from the app's views rather than accessibility. */
+    private fun pageSizeIn(place: Rect): Pair<Int, Int>? = shownPages().firstOrNull { (at, _) -> place.contains(at.x, at.y) }?.second
+
+    private fun shownPageSizes(): List<Pair<Int, Int>> = shownPages().map { it.second }
+
+    /** Each shown web page's centre on screen and its size, read on the main thread, which owns the views. */
+    private fun shownPages(): List<Pair<Point, Pair<Int, Int>>> {
+        val activity = resumedActivity() ?: return emptyList()
+        val pages = mutableListOf<Pair<Point, Pair<Int, Int>>>()
+        instrumentation.runOnMainSync {
+            fun walk(view: View) {
+                if (view is WebView && view.isShown && view.height > 0) {
+                    val at = IntArray(2).also(view::getLocationOnScreen)
+                    pages += Point(at[0] + view.width / 2, at[1] + view.height / 2) to (view.width to view.height)
+                }
+                if (view is ViewGroup) for (index in 0 until view.childCount) walk(view.getChildAt(index))
+            }
+            walk(activity.window.decorView)
+        }
+        return pages
     }
 
     /** A press on the page's part saying exactly these words. */
@@ -161,4 +227,12 @@ class PanelFilesJourney : TalkJourney() {
 
     private fun sha256(file: File): String =
         MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+
+    private companion object {
+        /** Without the fix a round missed eleven times in twelve, so three rounds miss at least once in all but a rare run. */
+        const val CARD_ROUNDS = 6
+
+        /** The card's Show read within 2 s once drawn; a missed one stayed unread for 40 s. */
+        const val READ_MS = 10_000L
+    }
 }
