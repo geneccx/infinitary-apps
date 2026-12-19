@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import {
   carriesTerminalStep,
@@ -23,6 +23,7 @@ import type { WorkspaceService } from "../../src/core/workspace/workspaceService
 import { diffTaskBoards } from "../../src/shared/tasks";
 import { TERMINAL_HOME_ID } from "../../src/shared/terminalStep";
 import { fakeBinding, fakeSessionFactory } from "../helpers/fakeSession";
+import { scratchDir } from "../helpers/scratchDirs";
 
 /**
  * The places the app repeats while it rests, timed on the record the freeze
@@ -85,14 +86,21 @@ async function cpuOf<T>(work: () => T | Promise<T>): Promise<{ ms: number; resul
 }
 
 /**
- * Times each place `runs` times on the record in `userDataDir`, which the
- * app has not opened, and answers each place's reading. The places write
- * what the app's own first passes would write, such as a sweep's carried
- * waits, and start no crewmate: the record's live work all waits.
+ * Times each place `runs` times on a copy of the record in `userDataDir`,
+ * which the app has not opened, and answers each place's reading. The places
+ * write what the app's own passes would write, such as a sweep's carried
+ * waits, and the minute pass wakes this worker's first mate, whose seat has
+ * no model and fails its turn: on the record itself the app opened to that
+ * failure's card and never started the journey's crewmate. The copy is
+ * deleted before this returns, so the record the app opens is the seed's.
  */
 export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<PlaceReading[]> {
-  const paths = appPathsFor(userDataDir);
-  const db = openDatabase(userDataDir);
+  const copyDir = scratchDir("infinitary-record-places-");
+  for (const name of ["firstmate.db", "firstmate.db-wal", "firstmate.db-shm"])
+    if (existsSync(join(userDataDir, name)))
+      copyFileSync(join(userDataDir, name), join(copyDir, name));
+  const paths = appPathsFor(copyDir);
+  const db = openDatabase(copyDir);
   const now = () => Date.now();
   const repos = new RepoRegistry(db, paths.fleetDir);
   const tasks = new TaskService({ db, repos, strict: true, now });
@@ -116,7 +124,7 @@ export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<P
     broadcastEvent: () => {},
     broadcastCards: () => {},
   });
-  const selfSourceDir = join(userDataDir, "self-source");
+  const selfSourceDir = join(copyDir, "self-source");
   mkdirSync(selfSourceDir, { recursive: true });
   const agent = new FirstmateAgent({
     paths,
@@ -282,5 +290,6 @@ export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<P
     presentation.dispose();
     await supervisor.disposeAll();
     db.close();
+    rmSync(copyDir, { recursive: true, force: true });
   }
 }
