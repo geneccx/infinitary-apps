@@ -46,6 +46,7 @@ The client passes the label on to every command it runs, and the account evaluat
 `claudeEntrypoint.integration.test.ts` checks actual request billing metadata for all three roles and persisted transcript labels for rolling sessions, including a resumed conversation and an SDK-default control, on a boxed real client with dummy credentials and a local API.
 
 `claudeEnvFor(base, configDir)` sets `CLAUDE_CONFIG_DIR` to the account's own folder and leaves it unset for the Terminal's own `~/.claude`: setting it at all, even to `~/.claude`, selects a differently named Keychain item (below).
+That `~` is the folder Claude Code's own `os.homedir()` names: `HOME`, and on Windows the profile (`%USERPROFILE%`) even when `HOME` names another folder, as Git for Windows, MSYS2 and Cygwin users often set it; `defaultClaudeConfigDir` and the Terminal login's `.claude.json` read the same folder (`src/core/claude/claudeQuota.ts`).
 
 `runClaude` uses piped stdin, stdout and stderr, with no terminal or PTY.
 For sign-in, `claudeAuth.ts` lets the client open the browser.

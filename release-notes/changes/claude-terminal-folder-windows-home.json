@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "claude-terminal-folder-windows-home",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "On Windows, Infinitary reads Claude Code's own folder when HOME names another folder",
+      "body": "If your Windows computer's HOME environment variable names a folder other than your user folder, Infinitary now reads the Claude Code sign-in, account and conversations that Claude Code keeps in your user folder. Before, it looked under HOME, so a Claude account using that sign-in could show no allowance or read as signed out.",
+      "noPicture": "The Claude account's row looks the same as before; on such a Windows computer it now shows the sign-in Claude Code keeps in the user folder.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

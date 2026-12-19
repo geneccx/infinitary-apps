@@ -10,6 +10,7 @@ import {
   type HostKeychainOutcome,
   type HostKeychainUnlockOutcome,
 } from "../host";
+import { hostPlatform } from "../platform";
 
 /**
  * A Claude Code login as Infinitary is allowed to read it: the access token
@@ -209,8 +210,20 @@ export function keychainServiceFor(
  * Keychain item takes no suffix.
  */
 export function defaultClaudeConfigDir(env: NodeJS.ProcessEnv = process.env): string {
-  const home = env.HOME?.trim() || safeHomedir();
-  return join(home, ".claude");
+  return join(claudeHome(env), ".claude");
+}
+
+/**
+ * The folder Claude Code takes as `~`. The client asks Node's `os.homedir()`,
+ * which on Windows reads USERPROFILE whatever HOME says, so on a Windows PC
+ * where HOME names another folder (as Git for Windows, MSYS2 and Cygwin users
+ * often set it) the terminal's own login is still under the profile. Read
+ * from `env`, not this process's own variables, so the caller's environment
+ * decides.
+ */
+function claudeHome(env: NodeJS.ProcessEnv): string {
+  const named = hostPlatform() === "win32" ? env.USERPROFILE : env.HOME;
+  return named?.trim() || safeHomedir();
 }
 
 export function isDefaultClaudeConfigDir(
@@ -624,6 +637,7 @@ export function readClaudeStore(
   const key = JSON.stringify([
     configDir,
     (options.env ?? process.env).HOME,
+    (options.env ?? process.env).USERPROFILE,
     (options.env ?? process.env).USER,
     (options.env ?? process.env).CLAUDE_CONFIG_DIR,
     options.allowPrompt === true,
@@ -722,7 +736,7 @@ async function readAccountIdentityRecord(
 ): Promise<AccountIdentityRecord | undefined> {
   const legacyPath = join(configDir, ".config.json");
   const home = isDefaultClaudeConfigDir(configDir, env)
-    ? env.CLAUDE_CONFIG_DIR?.trim() || env.HOME?.trim() || safeHomedir()
+    ? env.CLAUDE_CONFIG_DIR?.trim() || claudeHome(env)
     : configDir;
   let identityPath = legacyPath;
   try {
