@@ -492,6 +492,8 @@
     </plurals>
     <string name="automationRunSkippedState">Пропущен</string>
     <string name="automationScreenedNote">Не отправлено вашему старпому: модель решений сочла, что эти события явно не соответствуют условию «Только если» этой автоматизации.</string>
+    <string name="automationStartedTask">Запущено в ответ на автоматизацию «%1$s»</string>
+    <string name="automationStartedTaskUnnamed">Запущено в ответ на автоматизацию</string>
     <string name="automationStateCompleted">Готово</string>
     <string name="automationStateDraft">Черновик</string>
     <string name="automationStateEnabled">Работает</string>
@@ -3472,6 +3474,7 @@
     <string name="mergeDirectionInvalidated">указание больше не разрешает слияние этой версии</string>
     <string name="mergeDirectionNone">Ни одно постоянное указание не охватывает это слияние.</string>
     <string name="mergeDirectionPermit">Ваше указание %1$s разрешает это слияние.</string>
+    <string name="mergeDirectionReadingStopped">Ваше указание %1$s охватывало бы это слияние, но модель принятия решений не смогла прочитать в его словах оценку риска, поэтому это слияние спрашивает вас.</string>
     <string name="mergeDirectionSource">По вашему указанию %1$s: «%2$s»</string>
     <string name="mergeDirectionStale">Для этого слияния нужно новое предложение: версия или её одобрение изменились.</string>
     <string name="mergeDirectionUnsure">Модель принятия решений не смогла определить, применимо ли какое-либо указание к этому слиянию.</string>
@@ -3487,6 +3490,7 @@
     <string name="mergeReadingAskNotAllLow">По указанию решение об изменении принимаете вы, если не каждый риск низкий.</string>
     <string name="mergeReadingNoHigh">Указание сливает изменение, только когда ни один риск не высокий.</string>
     <string name="mergeReadingNone">Указание не называет оценку риска.</string>
+    <string name="mergeReadingUnclear">Модель принятия решений не смогла прочитать в вашем указании %1$s («%2$s») оценку риска. По нему ничего не сливается само, пока его слова не изменятся.</string>
     <string name="mergeRecheckAsk">%1$s, и при повторном прочтении для этой версии, согласно указанию %2$s, решение об этом слиянии принимаете вы</string>
     <string name="mergeRecheckDirectionAdded">добавлено указание %1$s</string>
     <string name="mergeRecheckDirectionChanged">указание %1$s изменилось</string>

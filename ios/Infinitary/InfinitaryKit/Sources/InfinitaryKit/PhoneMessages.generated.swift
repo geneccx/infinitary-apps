@@ -434,6 +434,8 @@ public enum PhoneMessages {
     public static func `automationRunSkipped`(`count`: Int, `date`: String) -> String { PhoneWords.format("automationRunSkipped", [`count`, `date`]) }
     public static func `automationRunSkippedState`() -> String { PhoneWords.format("automationRunSkippedState", []) }
     public static func `automationScreenedNote`() -> String { PhoneWords.format("automationScreenedNote", []) }
+    public static func `automationStartedTask`(`name`: String) -> String { PhoneWords.format("automationStartedTask", [`name`]) }
+    public static func `automationStartedTaskUnnamed`() -> String { PhoneWords.format("automationStartedTaskUnnamed", []) }
     public static func `automationStateCompleted`() -> String { PhoneWords.format("automationStateCompleted", []) }
     public static func `automationStateDraft`() -> String { PhoneWords.format("automationStateDraft", []) }
     public static func `automationStateEnabled`() -> String { PhoneWords.format("automationStateEnabled", []) }
@@ -2909,6 +2911,7 @@ public enum PhoneMessages {
     public static func `mergeDirectionInvalidated`() -> String { PhoneWords.format("mergeDirectionInvalidated", []) }
     public static func `mergeDirectionNone`() -> String { PhoneWords.format("mergeDirectionNone", []) }
     public static func `mergeDirectionPermit`(`id`: String) -> String { PhoneWords.format("mergeDirectionPermit", [`id`]) }
+    public static func `mergeDirectionReadingStopped`(`id`: String) -> String { PhoneWords.format("mergeDirectionReadingStopped", [`id`]) }
     public static func `mergeDirectionSource`(`id`: String, `words`: String) -> String { PhoneWords.format("mergeDirectionSource", [`id`, `words`]) }
     public static func `mergeDirectionStale`() -> String { PhoneWords.format("mergeDirectionStale", []) }
     public static func `mergeDirectionUnsure`() -> String { PhoneWords.format("mergeDirectionUnsure", []) }
@@ -2924,6 +2927,7 @@ public enum PhoneMessages {
     public static func `mergeReadingAskNotAllLow`() -> String { PhoneWords.format("mergeReadingAskNotAllLow", []) }
     public static func `mergeReadingNoHigh`() -> String { PhoneWords.format("mergeReadingNoHigh", []) }
     public static func `mergeReadingNone`() -> String { PhoneWords.format("mergeReadingNone", []) }
+    public static func `mergeReadingUnclear`(`id`: String, `words`: String) -> String { PhoneWords.format("mergeReadingUnclear", [`id`, `words`]) }
     public static func `mergeRecheckAsk`(`changes`: String, `id`: String) -> String { PhoneWords.format("mergeRecheckAsk", [`changes`, `id`]) }
     public static func `mergeRecheckDirectionAdded`(`id`: String) -> String { PhoneWords.format("mergeRecheckDirectionAdded", [`id`]) }
     public static func `mergeRecheckDirectionChanged`(`id`: String) -> String { PhoneWords.format("mergeRecheckDirectionChanged", [`id`]) }
@@ -8803,6 +8807,8 @@ extension PhoneWords {
         "automationRunSkipped": ["count", "date"],
         "automationRunSkippedState": [],
         "automationScreenedNote": [],
+        "automationStartedTask": ["name"],
+        "automationStartedTaskUnnamed": [],
         "automationStateCompleted": [],
         "automationStateDraft": [],
         "automationStateEnabled": [],
@@ -11278,6 +11284,7 @@ extension PhoneWords {
         "mergeDirectionInvalidated": [],
         "mergeDirectionNone": [],
         "mergeDirectionPermit": ["id"],
+        "mergeDirectionReadingStopped": ["id"],
         "mergeDirectionSource": ["id", "words"],
         "mergeDirectionStale": [],
         "mergeDirectionUnsure": [],
@@ -11293,6 +11300,7 @@ extension PhoneWords {
         "mergeReadingAskNotAllLow": [],
         "mergeReadingNoHigh": [],
         "mergeReadingNone": [],
+        "mergeReadingUnclear": ["id", "words"],
         "mergeRecheckAsk": ["changes", "id"],
         "mergeRecheckDirectionAdded": ["id"],
         "mergeRecheckDirectionChanged": ["id"],

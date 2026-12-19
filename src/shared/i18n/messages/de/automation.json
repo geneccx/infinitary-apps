@@ -44,6 +44,8 @@
   },
   "automationRunSkippedState": "Übersprungen",
   "automationScreenedNote": "Nicht an deinen ersten Offizier gesendet: Das Entscheidungsmodell hat diese Ereignisse als eindeutig nicht passend zur Nur-wenn-Bedingung dieser Automatisierung gelesen.",
+  "automationStartedTask": "Gestartet bei der Antwort auf die Automatisierung „{name}“",
+  "automationStartedTaskUnnamed": "Gestartet bei der Antwort auf eine Automatisierung",
   "automationStateCompleted": "Fertig",
   "automationStateDraft": "Entwurf",
   "automationStateEnabled": "Läuft",

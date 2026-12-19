@@ -21322,6 +21322,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.`;
   }
+  function automationStartedTask(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأت أثناء الرد على الأتمتة «${name}»`;
+      case "de":
+        return `Gestartet bei der Antwort auf die Automatisierung „${name}“`;
+      case "es":
+        return `Iniciada al responder a la automatización «${name}»`;
+      case "fr":
+        return `Démarrée en répondant à l’automatisation « ${name} »`;
+      case "ja":
+        return `自動化「${name}」への対応中に開始`;
+      case "ko":
+        return `자동화 “${name}”에 응답하며 시작됨`;
+      case "pl":
+        return `Rozpoczęte w odpowiedzi na automatyzację „${name}”`;
+      case "pt-BR":
+        return `Iniciada ao responder à automação “${name}”`;
+      case "ru":
+        return `Запущено в ответ на автоматизацию «${name}»`;
+      case "vi":
+        return `Bắt đầu khi trả lời tự động hóa “${name}”`;
+      case "zh-Hans":
+        return `在响应自动化“${name}”时开始`;
+      case "zh-Hant":
+        return `在回應自動化「${name}」時開始`;
+      case "en-XA":
+        return `[Šţáŕţéð ŵĥîļé áñšŵéŕîñĝ ţĥé áûţöɱáţîöñ “${name}” ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Started while answering the automation “‬${name}‮”‬`;
+    }
+    return `Started while answering the automation “${name}”`;
+  }
+  function automationStartedTaskUnnamed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأت أثناء الرد على أتمتة`;
+      case "de":
+        return `Gestartet bei der Antwort auf eine Automatisierung`;
+      case "es":
+        return `Iniciada al responder a una automatización`;
+      case "fr":
+        return `Démarrée en répondant à une automatisation`;
+      case "ja":
+        return `自動化への対応中に開始`;
+      case "ko":
+        return `자동화에 응답하며 시작됨`;
+      case "pl":
+        return `Rozpoczęte w odpowiedzi na automatyzację`;
+      case "pt-BR":
+        return `Iniciada ao responder a uma automação`;
+      case "ru":
+        return `Запущено в ответ на автоматизацию`;
+      case "vi":
+        return `Bắt đầu khi trả lời một tự động hóa`;
+      case "zh-Hans":
+        return `在响应自动化时开始`;
+      case "zh-Hant":
+        return `在回應自動化時開始`;
+      case "en-XA":
+        return `[Šţáŕţéð ŵĥîļé áñšŵéŕîñĝ áñ áûţöɱáţîöñ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Started while answering an automation‬`;
+    }
+    return `Started while answering an automation`;
+  }
   function automationStateCompleted() {
     switch (currentLanguage()) {
       case "ar":
@@ -97307,6 +97374,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your direction ${id2} permits this merge.`;
   }
+  function mergeDirectionReadingStopped(input2) {
+    const id2 = input2.id;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يغطي توجيهك ${id2} هذا الدمج، لكن نموذج القرار لم يتمكن من قراءة تقييم للمخاطر في كلماته، لذلك يسألك هذا الدمج.`;
+      case "de":
+        return `Deine Anweisung ${id2} würde diese Zusammenführung abdecken, aber das Entscheidungsmodell konnte ihre Worte nicht auf eine Risikobewertung hin lesen, daher fragt diese Zusammenführung dich.`;
+      case "es":
+        return `Tu directriz ${id2} cubriría esta fusión, pero el modelo de decisión no pudo leer en sus palabras una calificación de riesgo, así que esta fusión te pregunta.`;
+      case "fr":
+        return `Votre directive ${id2} couvrirait cette fusion, mais le modèle de décision n’a pas pu lire dans ses mots une note de risque : cette fusion vous est donc demandée.`;
+      case "ja":
+        return `指示 ${id2} はこのマージに該当しますが、判断モデルがその文面からリスク評価を読み取れなかったため、このマージはあなたに確認します。`;
+      case "ko":
+        return `지침 ${id2}이(가) 이 병합에 해당하지만, 결정 모델이 그 문구에서 위험도 등급을 읽지 못해 이 병합은 직접 확인을 요청합니다.`;
+      case "pl":
+        return `Twoja wytyczna ${id2} obejmowałaby to scalenie, ale model decyzji nie odczytał z jej słów oceny ryzyka, więc to scalenie pyta ciebie.`;
+      case "pt-BR":
+        return `Sua diretriz ${id2} abrangeria esta mesclagem, mas o modelo de decisão não conseguiu ler nas palavras dela uma classificação de risco, então esta mesclagem pergunta a você.`;
+      case "ru":
+        return `Ваше указание ${id2} охватывало бы это слияние, но модель принятия решений не смогла прочитать в его словах оценку риска, поэтому это слияние спрашивает вас.`;
+      case "vi":
+        return `Chỉ dẫn ${id2} của bạn áp dụng cho lần hợp nhất này, nhưng mô hình quyết định không đọc được mức đánh giá rủi ro trong lời của nó, nên lần hợp nhất này hỏi bạn.`;
+      case "zh-Hans":
+        return `你的指示 ${id2} 适用于此次合并，但决策模型无法从其文字中读出风险评级，因此此次合并需要询问你。`;
+      case "zh-Hant":
+        return `你的指示 ${id2} 適用於這次合併，但決策模型無法從其文字中讀出風險評級，因此這次合併需要詢問你。`;
+      case "en-XA":
+        return `[Ýöûŕ ðîŕéçţîöñ ${id2} ŵöûļð çöṽéŕ ţĥîš ɱéŕĝé, ƀûţ ţĥé ðéçîšîöñ ɱöðéļ çöûļð ñöţ ŕéáð îţš ŵöŕðš ƒöŕ á ŕîšķ ŕáţîñĝ, šö ţĥîš ɱéŕĝé ášķš ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your direction ‬${id2}‮ would cover this merge, but the decision model could not read its words for a risk rating, so this merge asks you.‬`;
+    }
+    return `Your direction ${id2} would cover this merge, but the decision model could not read its words for a risk rating, so this merge asks you.`;
+  }
   function mergeDirectionSource(input2) {
     const id2 = input2.id;
     const words2 = input2.words;
@@ -97804,6 +97905,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A direction names no risk rating.‬`;
     }
     return `A direction names no risk rating.`;
+  }
+  function mergeReadingUnclear(input2) {
+    const id2 = input2.id;
+    const words2 = input2.words;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتمكن نموذج القرار من قراءة تقييم للمخاطر في توجيهك ${id2} («${words2}»). لن يُدمج شيء تلقائيًا وفقه حتى تتغير كلماته.`;
+      case "de":
+        return `Das Entscheidungsmodell konnte deine Anweisung ${id2} („${words2}“) nicht auf eine Risikobewertung hin lesen. Nach ihr wird nichts von selbst zusammengeführt, bis sich ihre Worte ändern.`;
+      case "es":
+        return `El modelo de decisión no pudo leer en tu directriz ${id2} («${words2}») una calificación de riesgo. Nada se fusiona solo según ella hasta que cambien sus palabras.`;
+      case "fr":
+        return `Le modèle de décision n’a pas pu lire dans votre directive ${id2} (« ${words2} ») une note de risque. Rien ne fusionne seul selon elle tant que ses mots ne changent pas.`;
+      case "ja":
+        return `判断モデルは指示 ${id2}（「${words2}」）の文面からリスク評価を読み取れませんでした。文面が変わるまで、この指示による自動マージは行われません。`;
+      case "ko":
+        return `결정 모델이 지침 ${id2}(“${words2}”)의 문구에서 위험도 등급을 읽지 못했습니다. 문구가 바뀔 때까지 이 지침에 따라 자동으로 병합되는 것은 없습니다.`;
+      case "pl":
+        return `Model decyzji nie odczytał z twojej wytycznej ${id2} („${words2}”) oceny ryzyka. Nic nie scala się samo według niej, dopóki jej słowa się nie zmienią.`;
+      case "pt-BR":
+        return `O modelo de decisão não conseguiu ler na sua diretriz ${id2} (“${words2}”) uma classificação de risco. Nada é mesclado sozinho por ela até que suas palavras mudem.`;
+      case "ru":
+        return `Модель принятия решений не смогла прочитать в вашем указании ${id2} («${words2}») оценку риска. По нему ничего не сливается само, пока его слова не изменятся.`;
+      case "vi":
+        return `Mô hình quyết định không đọc được mức đánh giá rủi ro trong chỉ dẫn ${id2} của bạn (“${words2}”). Không có gì tự hợp nhất theo chỉ dẫn này cho đến khi lời của nó thay đổi.`;
+      case "zh-Hans":
+        return `决策模型无法从你的指示 ${id2}（“${words2}”）中读出风险评级。在其文字更改之前，不会依据它自动合并任何内容。`;
+      case "zh-Hant":
+        return `決策模型無法從你的指示 ${id2}（「${words2}」）中讀出風險評級。在其文字變更之前，不會依據它自動合併任何內容。`;
+      case "en-XA":
+        return `[Ţĥé ðéçîšîöñ ɱöðéļ çöûļð ñöţ ŕéáð ýöûŕ ðîŕéçţîöñ ${id2} (“${words2}”) ƒöŕ á ŕîšķ ŕáţîñĝ. Ñöţĥîñĝ ɱéŕĝéš öñ îţš öŵñ ûñðéŕ îţ ûñţîļ îţš ŵöŕðš çĥáñĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The decision model could not read your direction ‬${id2}‮ (“‬${words2}‮”) for a risk rating. Nothing merges on its own under it until its words change.‬`;
+    }
+    return `The decision model could not read your direction ${id2} (“${words2}”) for a risk rating. Nothing merges on its own under it until its words change.`;
   }
   function mergeRecheckAsk(input2) {
     const changes = input2.changes;
@@ -258500,6 +258636,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automationRunSkipped,
     automationRunSkippedState,
     automationScreenedNote,
+    automationStartedTask,
+    automationStartedTaskUnnamed,
     automationStateCompleted,
     automationStateDraft,
     automationStateEnabled,
@@ -260589,6 +260727,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeDirectionInvalidated,
     mergeDirectionNone,
     mergeDirectionPermit,
+    mergeDirectionReadingStopped,
     mergeDirectionSource,
     mergeDirectionStale,
     mergeDirectionUnsure,
@@ -260604,6 +260743,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeReadingAskNotAllLow,
     mergeReadingNoHigh,
     mergeReadingNone,
+    mergeReadingUnclear,
     mergeRecheckAsk,
     mergeRecheckDirectionAdded,
     mergeRecheckDirectionChanged,
@@ -265480,6 +265620,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automationRunSkipped": ["count", "date"],
     "automationRunSkippedState": [],
     "automationScreenedNote": [],
+    "automationStartedTask": ["name"],
+    "automationStartedTaskUnnamed": [],
     "automationStateCompleted": [],
     "automationStateDraft": [],
     "automationStateEnabled": [],
@@ -267569,6 +267711,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeDirectionInvalidated": [],
     "mergeDirectionNone": [],
     "mergeDirectionPermit": ["id"],
+    "mergeDirectionReadingStopped": ["id"],
     "mergeDirectionSource": ["id", "words"],
     "mergeDirectionStale": [],
     "mergeDirectionUnsure": [],
@@ -267584,6 +267727,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeReadingAskNotAllLow": [],
     "mergeReadingNoHigh": [],
     "mergeReadingNone": [],
+    "mergeReadingUnclear": ["id", "words"],
     "mergeRecheckAsk": ["changes", "id"],
     "mergeRecheckDirectionAdded": ["id"],
     "mergeRecheckDirectionChanged": ["id"],

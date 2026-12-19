@@ -164,7 +164,7 @@ export function riskRadarFact(risk: RiskDeclaration | undefined): string {
   );
 }
 
-export const READING_QUESTION_VERSION = "reading4";
+export const READING_QUESTION_VERSION = "reading5";
 
 /**
  * The risk radar reading one direction's words name as its condition, as the
@@ -282,6 +282,26 @@ export function mergeChoice(
 }
 
 /**
+ * The direction whose reading stopped a merge answer: the one the answer
+ * named when its reading is unsure, else one with no reading, when the
+ * answer would otherwise have stood. Named on the offer's note, so the
+ * person can tell a model that could not tell from a direction it could
+ * not read.
+ */
+export function readingStop(
+  answer: DecisionAnswer | undefined,
+  directions: readonly MergeDirection[],
+  readings: Readonly<Record<string, RadarReading>>,
+  choice: MergeChoice,
+): string | undefined {
+  if (choice !== "unsure" || answer?.outcome !== "answered") return undefined;
+  if (answer.value !== "none" && !answer.value.startsWith("merge:d:")) return undefined;
+  const named = directions.find((d) => answer.value === `merge:d:${d.id}`);
+  if (named && readings[named.id] === "unsure") return named.id;
+  return directions.find((d) => !readings[d.id])?.id;
+}
+
+/**
  * The version a merge answer is recorded under: the merge question's, with
  * the reading questions' beside it, so a build that changes either asks again.
  */
@@ -312,8 +332,11 @@ export async function readMergeQuestion(
   const answer = answers.merge;
   // A failed reading is a failed call, never an answer to keep: the next offer asks again.
   const unread = input.directions.some((d) => !readings[d.id]);
+  const choice = mergeChoice(answer, input.directions, input.risk, readings);
+  const stoppedBy = readingStop(answer, input.directions, readings, choice);
   return {
-    choice: mergeChoice(answer, input.directions, input.risk, readings),
+    choice,
+    ...(stoppedBy ? { stoppedBy } : {}),
     answer,
     readings,
     outcome: unread ? ("failed" as const) : (answer?.outcome ?? "failed"),

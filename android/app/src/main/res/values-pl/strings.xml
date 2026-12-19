@@ -492,6 +492,8 @@
     </plurals>
     <string name="automationRunSkippedState">Pominięto</string>
     <string name="automationScreenedNote">Nie wysłano do twojego pierwszego oficera: model decyzji uznał, że te zdarzenia wyraźnie nie spełniają warunku „Tylko jeśli” tej automatyzacji.</string>
+    <string name="automationStartedTask">Rozpoczęte w odpowiedzi na automatyzację „%1$s”</string>
+    <string name="automationStartedTaskUnnamed">Rozpoczęte w odpowiedzi na automatyzację</string>
     <string name="automationStateCompleted">Zakończona</string>
     <string name="automationStateDraft">Wersja robocza</string>
     <string name="automationStateEnabled">Działa</string>
@@ -3472,6 +3474,7 @@
     <string name="mergeDirectionInvalidated">wytyczna nie zatwierdza już tej wersji</string>
     <string name="mergeDirectionNone">Żadna stała wytyczna nie obejmuje tego scalenia.</string>
     <string name="mergeDirectionPermit">Twoja wytyczna %1$s pozwala na to scalenie.</string>
+    <string name="mergeDirectionReadingStopped">Twoja wytyczna %1$s obejmowałaby to scalenie, ale model decyzji nie odczytał z jej słów oceny ryzyka, więc to scalenie pyta ciebie.</string>
     <string name="mergeDirectionSource">Zgodnie z twoją wytyczną %1$s: „%2$s”</string>
     <string name="mergeDirectionStale">To scalenie wymaga nowej propozycji, bo zmieniła się wersja albo jej zatwierdzenie.</string>
     <string name="mergeDirectionUnsure">Modelowi decyzji nie udało się ustalić, czy jakaś wytyczna obejmuje to scalenie.</string>
@@ -3487,6 +3490,7 @@
     <string name="mergeReadingAskNotAllLow">Wytyczna zostawia tobie zmianę, chyba że każde ryzyko jest niskie.</string>
     <string name="mergeReadingNoHigh">Wytyczna scala zmianę tylko wtedy, gdy żadne ryzyko nie jest wysokie.</string>
     <string name="mergeReadingNone">Wytyczna nie wymienia żadnej oceny ryzyka.</string>
+    <string name="mergeReadingUnclear">Model decyzji nie odczytał z twojej wytycznej %1$s („%2$s”) oceny ryzyka. Nic nie scala się samo według niej, dopóki jej słowa się nie zmienią.</string>
     <string name="mergeRecheckAsk">%1$s, a po ponownym odczytaniu tej wersji wytyczna %2$s zostawia to scalenie tobie</string>
     <string name="mergeRecheckDirectionAdded">dodano wytyczną %1$s</string>
     <string name="mergeRecheckDirectionChanged">zmieniła się wytyczna %1$s</string>

@@ -52,6 +52,8 @@
   },
   "automationRunSkippedState": "Пропущен",
   "automationScreenedNote": "Не отправлено вашему старпому: модель решений сочла, что эти события явно не соответствуют условию «Только если» этой автоматизации.",
+  "automationStartedTask": "Запущено в ответ на автоматизацию «{name}»",
+  "automationStartedTaskUnnamed": "Запущено в ответ на автоматизацию",
   "automationStateCompleted": "Готово",
   "automationStateDraft": "Черновик",
   "automationStateEnabled": "Работает",

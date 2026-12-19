@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "merge-reading-abstention",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Changes your standing directions cover merge on their own again with Jev answering",
+      "body": "With Jev answering decisions, every change your standing directions let merge had come to you as a merge card, because Jev's doubt about each direction's words was kept for good. Now your own model reads a direction again where Jev cannot tell, so covered changes merge on their own again. If a direction still cannot be read, the app tells you once and names it. A fix a nightly automation starts now counts as its work even when something else filed it.",
+      "noPicture": "No screen changes beside one new feed line and Activity line: covered changes merge without a card again.",
+      "noDocsSite": "The projects page already says a change one of your directions permits merges on its own; this fix makes that hold again when Jev answers decisions.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

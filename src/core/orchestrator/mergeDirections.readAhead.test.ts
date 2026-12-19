@@ -68,10 +68,13 @@ function owner(directions: MergeDirection[], on = { use: true }) {
       words: () => "Fix the meter export's date format.",
       directions: () => directions,
       everyDirection: () => directions,
-      rule: () => ({
-        name: "Backlog fix sweep",
-        spec: { kind: "daily", hour: 2, minute: 0, timeZone: "America/Los_Angeles" },
-      }),
+      rule: (ruleId) =>
+        ruleId === "7c1e94ab"
+          ? {
+              name: "Backlog fix sweep",
+              spec: { kind: "daily", hour: 2, minute: 0, timeZone: "America/Los_Angeles" },
+            }
+          : undefined,
       models: {
         allowsUse: () => on.use,
         switchMark: () => 0,
@@ -180,6 +183,47 @@ it("serves an automation run's rule name and schedule in English to the merge qu
   expect(JSON.parse(String(served))).toEqual({
     ruleId: "7c1e94ab",
     run: 12,
+    name: "Backlog fix sweep",
+    schedule: "Every day at 2:00 AM",
+  });
+});
+
+// INF-15759: a backlog task the 2 AM sweep starts was filed by something
+// else, so the merge question was served no sweep run and the sweep
+// direction never applied. The run that started the work is served.
+it("serves the run that started a backlog task, not only the one that filed it", async () => {
+  const { h, project, merge, asked } = owner([sweep]);
+  const reporter = seedTask(h.tasks, {
+    id: "export-audit",
+    title: "Audit the meter export",
+    status: "completed",
+    repoId: project.id,
+  });
+  const task = seedTask(h.tasks, {
+    id: "backlog-fix",
+    title: "Fix the meter export's date format",
+    status: "running",
+    repoId: project.id,
+    branch: "inf/backlog-fix",
+  });
+  h.tasks.capture.saveOrigin(task.id, { kind: "report", taskId: reporter.id });
+  h.tasks.capture.saveStartedRun(task.id, {
+    kind: "automation",
+    ruleId: "7c1e94ab",
+    name: "Backlog fix sweep",
+    run: 31,
+  });
+  h.tasks.delivery.recordChangeEvidence(task.id, { headSha: HEAD });
+  const record = h.tasks.get(task.id);
+  if (!record) throw new Error("No task backlog-fix");
+  await merge.offer(record, undefined, {
+    title: "The meter export writes dates as the utility reads them",
+    body: "<p>The export's dates now follow the utility's format.</p>",
+  });
+  const served = asked.find((a) => a.questions.merge)?.state.facts.automation_run;
+  expect(JSON.parse(String(served))).toEqual({
+    ruleId: "7c1e94ab",
+    run: 31,
     name: "Backlog fix sweep",
     schedule: "Every day at 2:00 AM",
   });

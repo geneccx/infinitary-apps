@@ -585,6 +585,46 @@ describe("work an automation leads to is the crew's own", () => {
     await tick();
   });
 
+  // INF-15759: a backlog task the 2 AM sweep starts kept only the run that
+  // filed it, so the sweep's merge direction never applied to its change.
+  it("keeps the run that starts backlog work filed by something else", async () => {
+    const sweep = { id: "r-sweep", name: "Backlog fix sweep" };
+    const { agent, session, specs, tasks } = setup({
+      seedTasks: [
+        { id: "audit", title: "Audit the export", status: "completed" },
+        { id: "fix", title: "Fix the export's dates", status: "queued" },
+      ],
+    });
+    tasks.capture.saveOrigin("fix", { kind: "report", taskId: "audit" });
+    agent.notifyOp(
+      {
+        facts: {
+          kind: "scheduled",
+          prompt: "start one backlog fix",
+          catchUp: false,
+          rule: sweep,
+          run: 52,
+        },
+      },
+      "scheduled",
+    );
+    await tick();
+    await toolsOf(specs)
+      .get("update_task")
+      ?.execute("start", { task: tasks.get("fix")?.key, start_now: true });
+    await tick();
+    expect(tasks.capture.automationRun("fix")).toBeUndefined();
+    expect(tasks.capture.startingRun("fix")).toEqual({
+      kind: "automation",
+      ruleId: sweep.id,
+      name: sweep.name,
+      run: 52,
+    });
+    session.emitTurnEnd("Started the fix.");
+    session.resolveNextPrompt();
+    await tick();
+  });
+
   it("leaves work filed after the captain's own Start, or started by their message, theirs", async () => {
     const { agent, session, specs, tasks, db } = setup({
       seedTasks: [{ id: "round", title: "Outside intake round", status: "idle" }],

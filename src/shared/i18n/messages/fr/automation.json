@@ -48,6 +48,8 @@
   },
   "automationRunSkippedState": "Ignoré",
   "automationScreenedNote": "Non envoyé à votre second : le modèle de décision a lu ces événements comme ne remplissant clairement pas la condition Seulement si de cette automatisation.",
+  "automationStartedTask": "Démarrée en répondant à l’automatisation « {name} »",
+  "automationStartedTaskUnnamed": "Démarrée en répondant à une automatisation",
   "automationStateCompleted": "Terminée",
   "automationStateDraft": "Brouillon",
   "automationStateEnabled": "Active",

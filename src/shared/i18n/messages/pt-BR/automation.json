@@ -48,6 +48,8 @@
   },
   "automationRunSkippedState": "Ignorado",
   "automationScreenedNote": "Não enviado ao seu imediato: o modelo de decisão leu estes eventos como claramente fora da condição Somente se desta automação.",
+  "automationStartedTask": "Iniciada ao responder à automação “{name}”",
+  "automationStartedTaskUnnamed": "Iniciada ao responder a uma automação",
   "automationStateCompleted": "Concluída",
   "automationStateDraft": "Rascunho",
   "automationStateEnabled": "Em execução",

@@ -205,6 +205,16 @@ export class RuleNotes {
     return [taskId, ...sameRun];
   }
 
+  /** A rule by its id with its name, when it still exists. */
+  ruleById(ruleId: string): { name: string; rule: ScheduleRecord } | undefined {
+    try {
+      const rule = this.rules.rule(ruleId);
+      return { name: ruleName(rule), rule };
+    } catch {
+      return undefined;
+    }
+  }
+
   /** As `ruleOf`, with `gone` for a task an automation started whose rule was deleted since. */
   private servedRule(taskId: string): ScheduleRecord | "gone" | undefined {
     const origin = this.tasks.capture.automationRun(taskId);

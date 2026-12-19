@@ -224,10 +224,9 @@ export class CrewSupervisor {
     this.mergeDirections = options.mergeDecision
       ? new MergeDirections(options, {
           ...options.mergeDecision,
-          rule: (taskId) => {
-            const rule = this.ruleNotes?.ruleOf(taskId);
-            const name = this.ruleNotes?.pointer(taskId)?.name;
-            return rule && name ? { name, spec: rule.spec } : undefined;
+          rule: (ruleId) => {
+            const found = this.ruleNotes?.ruleById(ruleId);
+            return found ? { name: found.name, spec: found.rule.spec } : undefined;
           },
         })
       : undefined;

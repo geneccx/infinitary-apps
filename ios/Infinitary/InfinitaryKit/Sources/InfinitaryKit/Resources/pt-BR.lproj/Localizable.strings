@@ -417,6 +417,8 @@
 "automationRunFound" = "Encontrado: %1$@";
 "automationRunSkippedState" = "Ignorado";
 "automationScreenedNote" = "Não enviado ao seu imediato: o modelo de decisão leu estes eventos como claramente fora da condição Somente se desta automação.";
+"automationStartedTask" = "Iniciada ao responder à automação “%1$@”";
+"automationStartedTaskUnnamed" = "Iniciada ao responder a uma automação";
 "automationStateCompleted" = "Concluída";
 "automationStateDraft" = "Rascunho";
 "automationStateEnabled" = "Em execução";
@@ -2791,6 +2793,7 @@
 "mergeDirectionInvalidated" = "a diretriz não permite mais a mesclagem desta versão";
 "mergeDirectionNone" = "Nenhuma diretriz permanente abrange esta mesclagem.";
 "mergeDirectionPermit" = "Sua diretriz %1$@ permite esta mesclagem.";
+"mergeDirectionReadingStopped" = "Sua diretriz %1$@ abrangeria esta mesclagem, mas o modelo de decisão não conseguiu ler nas palavras dela uma classificação de risco, então esta mesclagem pergunta a você.";
 "mergeDirectionSource" = "Conforme sua diretriz %1$@: “%2$@”";
 "mergeDirectionStale" = "Esta mesclagem precisa de uma nova proposta porque a versão ou a aprovação mudou.";
 "mergeDirectionUnsure" = "O modelo de decisão não conseguiu determinar se alguma diretriz abrange esta mesclagem.";
@@ -2806,6 +2809,7 @@
 "mergeReadingAskNotAllLow" = "Uma diretriz deixa uma mudança a seu critério, a menos que todos os riscos sejam baixos.";
 "mergeReadingNoHigh" = "Uma diretriz mescla uma mudança só quando nenhum risco é alto.";
 "mergeReadingNone" = "Uma diretriz não cita nenhuma avaliação de risco.";
+"mergeReadingUnclear" = "O modelo de decisão não conseguiu ler na sua diretriz %1$@ (“%2$@”) uma classificação de risco. Nada é mesclado sozinho por ela até que suas palavras mudem.";
 "mergeRecheckAsk" = "%1$@, e ao relê-las nesta versão, sua diretriz %2$@ deixa esta mesclagem a seu critério";
 "mergeRecheckDirectionAdded" = "a diretriz %1$@ foi adicionada";
 "mergeRecheckDirectionChanged" = "a diretriz %1$@ mudou";

@@ -40,6 +40,8 @@
   },
   "automationRunSkippedState": "スキップ",
   "automationScreenedNote": "一等航海士には送っていません。判断モデルが、これらのイベントはこの自動化の条件に明らかに当てはまらないと判断しました。",
+  "automationStartedTask": "自動化「{name}」への対応中に開始",
+  "automationStartedTaskUnnamed": "自動化への対応中に開始",
   "automationStateCompleted": "完了",
   "automationStateDraft": "下書き",
   "automationStateEnabled": "実行中",

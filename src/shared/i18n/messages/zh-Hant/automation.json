@@ -40,6 +40,8 @@
   },
   "automationRunSkippedState": "已略過",
   "automationScreenedNote": "未傳送給你的大副：判斷模型認為這些事件明顯不符合此自動化的「僅當」條件。",
+  "automationStartedTask": "在回應自動化「{name}」時開始",
+  "automationStartedTaskUnnamed": "在回應自動化時開始",
   "automationStateCompleted": "已完成",
   "automationStateDraft": "草稿",
   "automationStateEnabled": "執行中",

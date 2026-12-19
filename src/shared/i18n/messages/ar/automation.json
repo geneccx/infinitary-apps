@@ -60,6 +60,8 @@
   },
   "automationRunSkippedState": "متخطّى",
   "automationScreenedNote": "لم تُرسل إلى نائب القبطان: قرأ نموذج القرارات هذه الأحداث على أنها بوضوح لا تحقق شرط «فقط إذا» في هذه الأتمتة.",
+  "automationStartedTask": "بدأت أثناء الرد على الأتمتة «{name}»",
+  "automationStartedTaskUnnamed": "بدأت أثناء الرد على أتمتة",
   "automationStateCompleted": "تمت",
   "automationStateDraft": "مسودة",
   "automationStateEnabled": "قيد التشغيل",

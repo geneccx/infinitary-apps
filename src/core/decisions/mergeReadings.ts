@@ -42,9 +42,10 @@ export const READING_VOTES = 3;
 /**
  * The reading most answers gave, when it is more than half of the votes
  * asked. With no majority among every vote answered, the words are unclear,
- * which reads as unsure; with a vote missing, the missing one could have
- * decided, so nothing is kept and a later read asks again. A kept unsure
- * stops every merge under its direction until the words change.
+ * which reads as unsure; with a vote missing, failed or abstained, the
+ * missing one could have decided, so nothing is kept and a later read asks
+ * again. A kept unsure stops every merge under its direction until the words
+ * change.
  */
 export function majority(readings: readonly RadarReading[]): RadarReading | undefined {
   const needed = Math.floor(READING_VOTES / 2) + 1;
@@ -75,6 +76,12 @@ export class MergeReadings {
     private readonly models: EventScreenModels,
     private readonly ledger: MergeReadingLedger,
     private readonly now: () => number = Date.now,
+    /**
+     * Told once when a direction's words are kept as unsure: the reading is
+     * kept for as long as the words stand, so nothing merges under that
+     * direction until they change, and the person would not know otherwise.
+     */
+    private readonly onUnreadable?: (direction: MergeDirection) => void,
   ) {}
 
   /** The kept reading of each direction that has one. */
@@ -120,7 +127,12 @@ export class MergeReadings {
       Array.from({ length: READING_VOTES }, () =>
         this.models
           .decide(
-            { purpose: "merge-reading", ...(taskId ? { taskId } : {}), use: "merge" },
+            {
+              purpose: "merge-reading",
+              ...(taskId ? { taskId } : {}),
+              use: "merge",
+              rereadUnsure: true,
+            },
             readingState(d),
             { reading: readingQuestion(d) },
             signal,
@@ -130,9 +142,13 @@ export class MergeReadings {
       ),
     )
       .then((answers) => {
+        // Only an answer is a vote. An abstention is a model that could not
+        // tell, and kept as unsure it would stop every merge under the
+        // direction until its words change (INF-15759: Jev's abstentions were
+        // kept as unsure for every direction). A reasoning model's own unsure
+        // is an answer, since the reading question offers it as an option.
         const given = answers.filter(
-          (answer): answer is DecisionAnswer =>
-            answer?.outcome === "answered" || answer?.outcome === "abstained",
+          (answer): answer is DecisionAnswer => answer?.outcome === "answered",
         );
         const reading = majority(given.map((answer) => answer.value as RadarReading));
         if (!reading) return undefined;
@@ -143,6 +159,7 @@ export class MergeReadings {
           first?.version ?? READING_QUESTION_VERSION,
           first?.source,
         );
+        if (reading === "unsure") this.onUnreadable?.(d);
         return reading;
       })
       .catch(() => undefined)

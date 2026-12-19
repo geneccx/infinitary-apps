@@ -417,6 +417,8 @@
 "automationRunFound" = "Found: %1$@";
 "automationRunSkippedState" = "Skipped";
 "automationScreenedNote" = "Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.";
+"automationStartedTask" = "Started while answering the automation “%1$@”";
+"automationStartedTaskUnnamed" = "Started while answering an automation";
 "automationStateCompleted" = "Done";
 "automationStateDraft" = "Draft";
 "automationStateEnabled" = "Running";
@@ -2791,6 +2793,7 @@
 "mergeDirectionInvalidated" = "the direction no longer approves this version";
 "mergeDirectionNone" = "No standing direction covers this merge.";
 "mergeDirectionPermit" = "Your direction %1$@ permits this merge.";
+"mergeDirectionReadingStopped" = "Your direction %1$@ would cover this merge, but the decision model could not read its words for a risk rating, so this merge asks you.";
 "mergeDirectionSource" = "Under your direction %1$@: “%2$@”";
 "mergeDirectionStale" = "This merge needs a new offer because the version or its approval changed.";
 "mergeDirectionUnsure" = "The decision model could not tell whether a direction covers this merge.";
@@ -2806,6 +2809,7 @@
 "mergeReadingAskNotAllLow" = "A direction leaves a change to you unless every risk is rated low.";
 "mergeReadingNoHigh" = "A direction merges a change only when no risk is rated high.";
 "mergeReadingNone" = "A direction names no risk rating.";
+"mergeReadingUnclear" = "The decision model could not read your direction %1$@ (“%2$@”) for a risk rating. Nothing merges on its own under it until its words change.";
 "mergeRecheckAsk" = "%1$@, and read again at this version, direction %2$@ leaves this merge to you";
 "mergeRecheckDirectionAdded" = "direction %1$@ was added";
 "mergeRecheckDirectionChanged" = "direction %1$@ changed";

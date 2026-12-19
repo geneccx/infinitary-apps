@@ -127,6 +127,19 @@ export function abstentionOf(question: DecisionQuestion): string {
  * distribution to read, so "answer unclear rather than guessing" is the
  * only way it can decline, exactly as S3's instruction has always said.
  */
+/**
+ * How an adapter's word is recorded. A question that offers its abstention
+ * as an option of its own (`explicitAbstention`) takes that word as an
+ * answer, as a native model's confident choice of it is: unclear evidence is
+ * then a finding, not a model declining. Otherwise the word is an abstention.
+ */
+export function adaptedOutcome(
+  question: DecisionQuestion,
+  value: string,
+): DecisionAnswer["outcome"] {
+  return value === question.abstain && !question.explicitAbstention ? "abstained" : "answered";
+}
+
 export function adapterOptions(question: DecisionQuestion): string[] {
   const options = Object.keys(question.criteria);
   if (question.abstain && !options.includes(question.abstain)) options.push(question.abstain);
@@ -485,7 +498,7 @@ export class AdaptedDecisionModel implements DecisionModel {
       answers[id] = value
         ? {
             value,
-            outcome: value === question.abstain ? "abstained" : "answered",
+            outcome: adaptedOutcome(question, value),
             source: turn.source,
             version,
           }
@@ -524,7 +537,7 @@ export class AdaptedDecisionModel implements DecisionModel {
     return {
       answer: {
         value,
-        outcome: value === question.abstain ? "abstained" : "answered",
+        outcome: adaptedOutcome(question, value),
         source: turn.source,
         version,
       },
@@ -665,14 +678,27 @@ export class DecisionModels {
     if (!native) return this.run(this.options.adapted, caller, state, questions, signal);
 
     const answers = await this.run(native, caller, state, questions, signal);
-    const retry = Object.entries(questions).filter(([id]) => answers[id]?.outcome === "failed");
+    const retry = Object.entries(questions).filter(
+      ([id, question]) =>
+        answers[id]?.outcome === "failed" ||
+        (caller.rereadUnsure && answers[id]?.value === abstentionOf(question)),
+    );
     if (retry.length === 0) return answers;
     // A use turned off during the native request cannot start a new
     // fallback call. A completed request cannot be unsent.
     if (!this.allowsUse(caller.use)) return off();
     // One reason line for the record (report section 6 rule 5): a vendor
     // outage costs one call on the user's own subscription, and says so.
-    const reasons = [...new Set(retry.map(([id]) => answers[id]?.reason ?? "unknown"))].join(", ");
+    // i18n-exempt: ledger detail for investigators, never shown
+    const reasons = [
+      ...new Set(
+        retry.map(([id]) => {
+          const answer = answers[id];
+          if (answer?.outcome !== "failed") return `${answer?.outcome} ${answer?.value}`;
+          return answer.reason ?? "unknown";
+        }),
+      ),
+    ].join(", ");
     const fallback = await this.run(
       this.options.adapted,
       caller,
@@ -684,7 +710,8 @@ export class DecisionModels {
       answers[id] = {
         ...answer,
         detail: [
-          `decision model ${native.id} failed: ${reasons}`,
+          // i18n-exempt: ledger detail for investigators, never shown
+          `decision model ${native.id} ${retry.every(([id]) => answers[id]?.outcome === "failed") ? "failed" : "could not tell"}: ${reasons}`,
           answer.source ? `answered by adapted:${answer.source}` : "no model could answer",
         ].join("; "),
       };

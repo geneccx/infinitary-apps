@@ -417,6 +417,8 @@
 "automationRunFound" = "發現：%1$@";
 "automationRunSkippedState" = "已略過";
 "automationScreenedNote" = "未傳送給你的大副：判斷模型認為這些事件明顯不符合此自動化的「僅當」條件。";
+"automationStartedTask" = "在回應自動化「%1$@」時開始";
+"automationStartedTaskUnnamed" = "在回應自動化時開始";
 "automationStateCompleted" = "已完成";
 "automationStateDraft" = "草稿";
 "automationStateEnabled" = "執行中";
@@ -2791,6 +2793,7 @@
 "mergeDirectionInvalidated" = "這項指示不再允許合併此版本";
 "mergeDirectionNone" = "沒有適用於這次合併的長期指示。";
 "mergeDirectionPermit" = "你的指示 %1$@ 允許此次合併。";
+"mergeDirectionReadingStopped" = "你的指示 %1$@ 適用於這次合併，但決策模型無法從其文字中讀出風險評級，因此這次合併需要詢問你。";
 "mergeDirectionSource" = "依據你的指示 %1$@：「%2$@」";
 "mergeDirectionStale" = "版本或核准狀態已變更，需要重新提議合併。";
 "mergeDirectionUnsure" = "決策模型無法確定是否有適用於這次合併的指示。";
@@ -2806,6 +2809,7 @@
 "mergeReadingAskNotAllLow" = "根據指示，除非每項風險都為低，變更由你決定。";
 "mergeReadingNoHigh" = "指示僅在沒有風險為高時合併變更。";
 "mergeReadingNone" = "指示沒有提到風險評級。";
+"mergeReadingUnclear" = "決策模型無法從你的指示 %1$@（「%2$@」）中讀出風險評級。在其文字變更之前，不會依據它自動合併任何內容。";
 "mergeRecheckAsk" = "%1$@，在此版本重新讀取後，根據你的指示 %2$@，這次合併由你決定";
 "mergeRecheckDirectionAdded" = "新增了指示 %1$@";
 "mergeRecheckDirectionChanged" = "指示 %1$@ 已變更";

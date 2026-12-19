@@ -56,6 +56,26 @@ export const ORIGIN_NOTE_KEY = "origin";
 export const RUN_NOTE_KEY = "run";
 
 /**
+ * The automation run that started a task whose origin was already saved,
+ * such as a backlog task a nightly sweep starts: kept on a note of its own
+ * each time, since the first saved origin stands (`TaskCapture.saveOrigin`).
+ * It names what started the work, read by the merge question's facts.
+ */
+export const STARTED_RUN_KEY = "startedRun";
+
+/** The run one event says started its task (`STARTED_RUN_KEY`). */
+export function startedRunOf(event: TaskEvent): AutomationOrigin | undefined {
+  if (event.kind !== "note") return undefined;
+  const run = event.data?.[STARTED_RUN_KEY] as Partial<AutomationOrigin> | undefined;
+  return run &&
+    typeof run === "object" &&
+    run.kind === "automation" &&
+    typeof run.ruleId === "string"
+    ? (run as AutomationOrigin)
+    : undefined;
+}
+
+/**
  * Set on the origin note when the host marked the task an internal step
  * from that origin (INF-7712 part 1), never when the first mate declared it:
  * a captain's accepted Start clears the host's mark alone.

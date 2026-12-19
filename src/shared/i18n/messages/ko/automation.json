@@ -40,6 +40,8 @@
   },
   "automationRunSkippedState": "건너뜀",
   "automationScreenedNote": "일등항해사에게 보내지 않았어요. 결정 모델이 이 이벤트들은 이 자동화의 조건에 분명히 맞지 않는다고 판단했어요.",
+  "automationStartedTask": "자동화 “{name}”에 응답하며 시작됨",
+  "automationStartedTaskUnnamed": "자동화에 응답하며 시작됨",
   "automationStateCompleted": "완료",
   "automationStateDraft": "초안",
   "automationStateEnabled": "실행 중",

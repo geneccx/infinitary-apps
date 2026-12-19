@@ -417,6 +417,8 @@
 "automationRunFound" = "見つかったこと: %1$@";
 "automationRunSkippedState" = "スキップ";
 "automationScreenedNote" = "一等航海士には送っていません。判断モデルが、これらのイベントはこの自動化の条件に明らかに当てはまらないと判断しました。";
+"automationStartedTask" = "自動化「%1$@」への対応中に開始";
+"automationStartedTaskUnnamed" = "自動化への対応中に開始";
 "automationStateCompleted" = "完了";
 "automationStateDraft" = "下書き";
 "automationStateEnabled" = "実行中";
@@ -2791,6 +2793,7 @@
 "mergeDirectionInvalidated" = "このバージョンのマージは指示で許可されなくなりました";
 "mergeDirectionNone" = "このマージに該当する常設の指示はありません。";
 "mergeDirectionPermit" = "指示 %1$@ により、このマージは許可されています。";
+"mergeDirectionReadingStopped" = "指示 %1$@ はこのマージに該当しますが、判断モデルがその文面からリスク評価を読み取れなかったため、このマージはあなたに確認します。";
 "mergeDirectionSource" = "あなたの指示 %1$@ に基づくマージ：「%2$@」";
 "mergeDirectionStale" = "バージョンまたは承認状況が変わったため、マージをもう一度提案する必要があります。";
 "mergeDirectionUnsure" = "判断モデルは、このマージに該当する指示があるか判断できませんでした。";
@@ -2806,6 +2809,7 @@
 "mergeReadingAskNotAllLow" = "指示により、すべてのリスクが低でない変更はあなたが判断します。";
 "mergeReadingNoHigh" = "指示は、高のリスクがないときだけ変更をマージします。";
 "mergeReadingNone" = "指示はリスク評価を挙げていません。";
+"mergeReadingUnclear" = "判断モデルは指示 %1$@（「%2$@」）の文面からリスク評価を読み取れませんでした。文面が変わるまで、この指示による自動マージは行われません。";
 "mergeRecheckAsk" = "%1$@。このバージョンで読み直したところ、指示 %2$@ により、このマージはあなたが判断します";
 "mergeRecheckDirectionAdded" = "指示 %1$@ が追加されました";
 "mergeRecheckDirectionChanged" = "指示 %1$@ が変更されました";

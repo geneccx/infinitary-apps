@@ -13,6 +13,7 @@ import {
 } from "@shared/cards";
 import type { ConversationPage, ConversationPageRequest } from "@shared/conversation";
 import { reportSummary } from "@shared/feed";
+import { englishOf, said } from "@shared/i18n/said";
 import type { LastTurn, LastTurnReply } from "@shared/lastTurn";
 import { savedTaskTitle } from "@shared/taskTitle";
 import { THROUGH_THE_COMMAND, throughNow } from "../askedFromTheCommand";
@@ -46,8 +47,11 @@ import {
   originNoteText,
   RUN_NOTE_KEY,
   type SavedOrigin,
+  STARTED_RUN_KEY,
+  sameRun,
   savedOriginOf,
   savedRunOf,
+  startedRunOf,
   type TaskOriginLine,
 } from "./taskOrigin";
 import type { TaskService } from "./taskService";
@@ -290,6 +294,46 @@ export class TaskCapture {
    */
   automationRun(id: string): AutomationOrigin | undefined {
     return this.savedRun(id)?.run;
+  }
+
+  /**
+   * The automation run that started this task's work: the newest run that
+   * started it after its origin was saved (`saveStartedRun`), else the run
+   * its work came from (`automationRun`).
+   */
+  startingRun(id: string): AutomationOrigin | undefined {
+    const events = this.writer.events.listFor(id);
+    for (let index = events.length - 1; index >= 0; index--) {
+      const event = events[index];
+      const run = event ? startedRunOf(event) : undefined;
+      if (run) return run;
+    }
+    return this.automationRun(id);
+  }
+
+  /**
+   * Keep the automation run that started a task whose origin was already
+   * saved, such as a backlog task a nightly sweep starts; a start by the run
+   * its work already came from adds nothing.
+   */
+  saveStartedRun(taskId: string, run: AutomationOrigin): void {
+    this.writer.write(() => {
+      this.writer.mustGet(taskId);
+      const current = this.startingRun(taskId);
+      if (current && sameRun(current, run)) return;
+      const line = run.name
+        ? said("automationStartedTask", { name: run.name })
+        : said("automationStartedTaskUnnamed");
+      this.writer.addEvent({
+        taskId,
+        at: this.writer.now(),
+        actor: "host",
+        kind: "note",
+        text: englishOf(line),
+        data: { [STARTED_RUN_KEY]: run, said: line },
+        feed: false,
+      });
+    })();
   }
 
   /**

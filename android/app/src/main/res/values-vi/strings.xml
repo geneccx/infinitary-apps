@@ -456,6 +456,8 @@
     </plurals>
     <string name="automationRunSkippedState">Đã bỏ qua</string>
     <string name="automationScreenedNote">Không gửi đến thuyền phó của bạn: mô hình quyết định nhận thấy các sự kiện này rõ ràng không đáp ứng điều kiện Chỉ khi của tự động hóa này.</string>
+    <string name="automationStartedTask">Bắt đầu khi trả lời tự động hóa “%1$s”</string>
+    <string name="automationStartedTaskUnnamed">Bắt đầu khi trả lời một tự động hóa</string>
     <string name="automationStateCompleted">Xong</string>
     <string name="automationStateDraft">Bản nháp</string>
     <string name="automationStateEnabled">Đang chạy</string>
@@ -3133,6 +3135,7 @@
     <string name="mergeDirectionInvalidated">chỉ dẫn không còn cho phép hợp nhất phiên bản này</string>
     <string name="mergeDirectionNone">Không có chỉ dẫn thường trực nào áp dụng cho lần hợp nhất này.</string>
     <string name="mergeDirectionPermit">Chỉ dẫn %1$s của bạn cho phép hợp nhất thay đổi này.</string>
+    <string name="mergeDirectionReadingStopped">Chỉ dẫn %1$s của bạn áp dụng cho lần hợp nhất này, nhưng mô hình quyết định không đọc được mức đánh giá rủi ro trong lời của nó, nên lần hợp nhất này hỏi bạn.</string>
     <string name="mergeDirectionSource">Theo chỉ dẫn %1$s của bạn: “%2$s”</string>
     <string name="mergeDirectionStale">Việc hợp nhất này cần một đề xuất mới vì phiên bản hoặc quyết định phê duyệt đã thay đổi.</string>
     <string name="mergeDirectionUnsure">Mô hình quyết định không xác định được liệu có chỉ dẫn nào áp dụng cho lần hợp nhất này hay không.</string>
@@ -3148,6 +3151,7 @@
     <string name="mergeReadingAskNotAllLow">Theo chỉ dẫn, bạn quyết định thay đổi trừ khi mọi rủi ro đều thấp.</string>
     <string name="mergeReadingNoHigh">Chỉ dẫn chỉ hợp nhất thay đổi khi không rủi ro nào cao.</string>
     <string name="mergeReadingNone">Chỉ dẫn không nêu mức rủi ro nào.</string>
+    <string name="mergeReadingUnclear">Mô hình quyết định không đọc được mức đánh giá rủi ro trong chỉ dẫn %1$s của bạn (“%2$s”). Không có gì tự hợp nhất theo chỉ dẫn này cho đến khi lời của nó thay đổi.</string>
     <string name="mergeRecheckAsk">%1$s, và khi đọc lại ở phiên bản này, theo chỉ dẫn %2$s, bạn quyết định lần hợp nhất này</string>
     <string name="mergeRecheckDirectionAdded">chỉ dẫn %1$s đã được thêm</string>
     <string name="mergeRecheckDirectionChanged">chỉ dẫn %1$s đã thay đổi</string>

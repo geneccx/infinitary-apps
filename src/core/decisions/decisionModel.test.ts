@@ -123,9 +123,8 @@ describe("reasonedOption", () => {
 // A reasoned reply runs to a few sentences before its option, so a Pi-served
 // model must not get a single word's output allowance (INF-14691's review).
 describe("a reasoned question on a Pi-served model", () => {
-  async function opened(question: DecisionQuestion) {
+  async function opened(question: DecisionQuestion, reply = "The words name no rating.\nnone") {
     const specs: SessionSpec[] = [];
-    const reply = "The words name no rating.\nnone";
     const session = {
       subscribe: (listener: (event: unknown) => void) => {
         session.listener = listener;
@@ -186,6 +185,17 @@ describe("a reasoned question on a Pi-served model", () => {
     const { spec, answer } = await opened({ ...reading, reasoned: true });
     expect(spec?.bounds?.request?.maxOutputTokens).toBeUndefined();
     expect(answer).toMatchObject({ value: "none", outcome: "answered" });
+  });
+
+  // INF-15759: a reading question offers unsure as an option of its own, and
+  // a reasoning model's unsure is an answer the reading keeps, as a native
+  // model's confident choice of it is.
+  it("records unsure as an answer when the question offers it as an option", async () => {
+    const reply = "The list names a rating for one item only.\nunsure";
+    const offered = await opened({ ...reading, reasoned: true, explicitAbstention: true }, reply);
+    expect(offered.answer).toMatchObject({ value: "unsure", outcome: "answered" });
+    const declined = await opened({ ...reading, reasoned: true }, reply);
+    expect(declined.answer).toMatchObject({ value: "unsure", outcome: "abstained" });
   });
 
   it("keeps the word cap on a question answered in one word", async () => {
@@ -390,6 +400,67 @@ describe("DecisionModels", () => {
     expect(answers.q?.detail).toBe(
       "decision model jev failed: rate-limited; answered by adapted:adapted/v1",
     );
+  });
+
+  // INF-15759: Jev's below-floor abstentions on the merge reading question
+  // were kept as unsure for every direction; the reading asks the person's
+  // own model again where the native model could not tell.
+  describe("a caller that rereads a native unsure", () => {
+    const abstaining = model("jev", true, (questions) => ({
+      answers: Object.fromEntries(
+        Object.keys(questions).map((key) => [
+          key,
+          {
+            value: "unsure",
+            outcome: "abstained" as const,
+            source: "jev/v1",
+            version: "q1-abc",
+            detail: "p=0.41 below 0.6",
+          },
+        ]),
+      ),
+      usage: [],
+    }));
+    const ask = (native: DecisionModel, rereadUnsure: boolean) => {
+      const adapted = answering("adapted", false, "left");
+      const decide = vi.spyOn(adapted, "decide");
+      const answers = serviceWith(adapted, native, NATIVE_SETTINGS).decide(
+        { purpose: "test", use: "kind", ...(rereadUnsure ? { rereadUnsure: true as const } : {}) },
+        { facts: {} },
+        { q: WITH_ABSTAIN },
+        new AbortController().signal,
+      );
+      return { answers, decide };
+    };
+
+    it("asks the adapter again when the native model abstains, and says so on the record", async () => {
+      const { answers, decide } = ask(abstaining, true);
+      expect(await answers).toMatchObject({
+        q: { value: "left", outcome: "answered", source: "adapted/v1" },
+      });
+      expect(decide).toHaveBeenCalledTimes(1);
+      expect((await answers).q?.detail).toBe(
+        "decision model jev could not tell: abstained unsure; answered by adapted:adapted/v1",
+      );
+    });
+
+    it("asks the adapter again when the native model chooses the abstention", async () => {
+      const { answers, decide } = ask(answering("jev", true, "unsure"), true);
+      expect((await answers).q).toMatchObject({ value: "left", source: "adapted/v1" });
+      expect(decide).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps a native model's other answer without asking the adapter", async () => {
+      const { answers, decide } = ask(answering("jev", true, "right"), true);
+      expect((await answers).q).toMatchObject({ value: "right", source: "jev/v1" });
+      expect(decide).not.toHaveBeenCalled();
+    });
+
+    it("keeps a native abstention for a caller that did not ask to reread", async () => {
+      const { answers, decide } = ask(abstaining, false);
+      expect((await answers).q).toMatchObject({ value: "unsure", outcome: "abstained" });
+      expect(decide).not.toHaveBeenCalled();
+    });
   });
 
   it("never throws: a model that does is still an abstention with a reason", async () => {

@@ -33,8 +33,10 @@ export type MergeDecisionInputs = {
   ledger: Pick<DecisionStore, "merge" | "recordMerge" | "mergeReading" | "recordMergeReading">;
   words(record: TaskRecord): string;
   directions(repo: string): MergeDirection[];
-  /** The automation rule a task's work serves, when there is one: its name and schedule. */
-  rule?(taskId: string): { name: string; spec: AutomationSpec } | undefined;
+  /** An automation rule by its id, when it still exists: its name and schedule. */
+  rule?(ruleId: string): { name: string; spec: AutomationSpec } | undefined;
+  /** Told once when a direction's words are kept as unsure (`MergeReadings`). */
+  onUnreadable?(direction: MergeDirection): void;
   /** Every current direction, whatever it applies to: what a read ahead reads (`readAhead`). */
   everyDirection?(): MergeDirection[];
 };
@@ -74,6 +76,8 @@ function target(record: TaskRecord, review?: string) {
 
 export function mergeAnswerWords(receipt: MergeReceipt) {
   const d = receipt.direction;
+  if (receipt.choice === "unsure" && receipt.stoppedBy)
+    return saidPart("mergeDirectionReadingStopped", { id: `d:${receipt.stoppedBy}` });
   if (d && receipt.choice === `merge:d:${d.id}`)
     return saidPart("mergeDirectionSource", { id: `d:${d.id}`, words: d.words });
   if (d && receipt.choice === `ask:d:${d.id}`)
@@ -81,6 +85,16 @@ export function mergeAnswerWords(receipt: MergeReceipt) {
   return receipt.choice === "none"
     ? saidPart("mergeDirectionNone")
     : saidPart("mergeDirectionUnsure");
+}
+
+/**
+ * The one line that says a direction's words were kept as unsure: named by
+ * its id and opening words, since a long list of rules would crowd the feed.
+ */
+export function unreadableDirectionLine(direction: Pick<MergeDirection, "id" | "text">) {
+  const words = direction.text.trim();
+  const opening = words.length > 120 ? `${words.slice(0, 119).trimEnd()}…` : words;
+  return said("mergeReadingUnclear", { id: `d:${direction.id}`, words: opening });
 }
 
 export class SupersededMergeOffer extends Error {}
@@ -143,8 +157,11 @@ export class MergeDirections {
     private readonly host: Host,
     private readonly input: MergeDecisionInputs,
   ) {
-    this.readings = new MergeReadings(input.models, input.ledger, () =>
-      this.host.now ? this.host.now() : Date.now(),
+    this.readings = new MergeReadings(
+      input.models,
+      input.ledger,
+      () => (this.host.now ? this.host.now() : Date.now()),
+      input.onUnreadable ? (d) => input.onUnreadable?.(d) : undefined,
     );
   }
   enabled() {
@@ -172,8 +189,10 @@ export class MergeDirections {
     if (!policy || policy.autonomy.source !== "project" || !this.enabled()) return undefined;
     const project = this.host.repos.get(repo);
     const batch = project?.batch;
-    const run = this.host.tasks.capture.automationRun(record.id);
-    const rule = run ? this.input.rule?.(record.id) : undefined;
+    // The run that started the work, not only the one that filed it: a
+    // backlog task a sweep starts answers that sweep's direction.
+    const run = this.host.tasks.capture.startingRun(record.id);
+    const rule = run ? this.input.rule?.(run.ruleId) : undefined;
     return {
       batchDelivery: own && mergesInOwnBatch(record, project),
       projectMerges: policy.autonomy.value,
@@ -424,6 +443,18 @@ export class MergeDirections {
           contextSha,
           choice: result.choice,
           outcome: result.outcome,
+          ...("answer" in result && result.answer
+            ? {
+                answer: {
+                  value: result.answer.value,
+                  outcome: result.answer.outcome,
+                  ...(result.answer.source ? { source: result.answer.source } : {}),
+                  ...(result.answer.reason ? { reason: result.answer.reason } : {}),
+                  ...(result.answer.detail ? { detail: result.answer.detail } : {}),
+                },
+              }
+            : {}),
+          ...("stoppedBy" in result && result.stoppedBy ? { stoppedBy: result.stoppedBy } : {}),
           card: offeredCard,
           digest: this.digest(current, t.repo, latest),
           ...(direction

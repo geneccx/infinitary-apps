@@ -869,6 +869,10 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         record.status !== "active" &&
         (tasks.get(record.id)?.status === "active" || tasks.starts.startAttemptOf(record.id))
       ) {
+        // The run that started it, such as a nightly sweep starting backlog
+        // work: the merge question reads it, where the run that filed it may differ.
+        const run = host.asks.startOrigin();
+        if (run?.kind === "automation") tasks.capture.saveStartedRun(record.id, run);
         tookEffect(record.id, startedReply(record.title));
       }
       return text;

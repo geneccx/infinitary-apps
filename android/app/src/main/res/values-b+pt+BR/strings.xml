@@ -480,6 +480,8 @@
     </plurals>
     <string name="automationRunSkippedState">Ignorado</string>
     <string name="automationScreenedNote">Não enviado ao seu imediato: o modelo de decisão leu estes eventos como claramente fora da condição Somente se desta automação.</string>
+    <string name="automationStartedTask">Iniciada ao responder à automação “%1$s”</string>
+    <string name="automationStartedTaskUnnamed">Iniciada ao responder a uma automação</string>
     <string name="automationStateCompleted">Concluída</string>
     <string name="automationStateDraft">Rascunho</string>
     <string name="automationStateEnabled">Em execução</string>
@@ -3359,6 +3361,7 @@
     <string name="mergeDirectionInvalidated">a diretriz não permite mais a mesclagem desta versão</string>
     <string name="mergeDirectionNone">Nenhuma diretriz permanente abrange esta mesclagem.</string>
     <string name="mergeDirectionPermit">Sua diretriz %1$s permite esta mesclagem.</string>
+    <string name="mergeDirectionReadingStopped">Sua diretriz %1$s abrangeria esta mesclagem, mas o modelo de decisão não conseguiu ler nas palavras dela uma classificação de risco, então esta mesclagem pergunta a você.</string>
     <string name="mergeDirectionSource">Conforme sua diretriz %1$s: “%2$s”</string>
     <string name="mergeDirectionStale">Esta mesclagem precisa de uma nova proposta porque a versão ou a aprovação mudou.</string>
     <string name="mergeDirectionUnsure">O modelo de decisão não conseguiu determinar se alguma diretriz abrange esta mesclagem.</string>
@@ -3374,6 +3377,7 @@
     <string name="mergeReadingAskNotAllLow">Uma diretriz deixa uma mudança a seu critério, a menos que todos os riscos sejam baixos.</string>
     <string name="mergeReadingNoHigh">Uma diretriz mescla uma mudança só quando nenhum risco é alto.</string>
     <string name="mergeReadingNone">Uma diretriz não cita nenhuma avaliação de risco.</string>
+    <string name="mergeReadingUnclear">O modelo de decisão não conseguiu ler na sua diretriz %1$s (“%2$s”) uma classificação de risco. Nada é mesclado sozinho por ela até que suas palavras mudem.</string>
     <string name="mergeRecheckAsk">%1$s, e ao relê-las nesta versão, sua diretriz %2$s deixa esta mesclagem a seu critério</string>
     <string name="mergeRecheckDirectionAdded">a diretriz %1$s foi adicionada</string>
     <string name="mergeRecheckDirectionChanged">a diretriz %1$s mudou</string>

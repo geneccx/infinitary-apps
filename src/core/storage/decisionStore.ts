@@ -65,6 +65,24 @@ const mergeReceiptSchema = z.object({
       risk: riskDeclarationSchema.optional().catch(undefined),
     })
     .optional(),
+  /**
+   * The model's own answer before the readings were applied: its option, how
+   * it came about, who answered, a failure's word and the model's detail
+   * (a native model's certainty, or that the adapter answered in its place),
+   * so a later look can tell an abstention from a merge a reading stopped.
+   */
+  answer: z
+    .object({
+      value: z.string(),
+      outcome: decisionOutcomeSchema,
+      source: z.string().optional(),
+      reason: z.string().optional(),
+      detail: z.string().optional(),
+    })
+    .optional()
+    .catch(undefined),
+  /** The direction whose unclear or missing risk reading stopped the model's merge answer. */
+  stoppedBy: z.string().optional().catch(undefined),
   /** Each fact the question read, digested apart, so a later reading can name what changed. */
   digest: z
     .object({

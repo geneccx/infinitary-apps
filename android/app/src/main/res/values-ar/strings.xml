@@ -516,6 +516,8 @@
     </plurals>
     <string name="automationRunSkippedState">متخطّى</string>
     <string name="automationScreenedNote">لم تُرسل إلى نائب القبطان: قرأ نموذج القرارات هذه الأحداث على أنها بوضوح لا تحقق شرط «فقط إذا» في هذه الأتمتة.</string>
+    <string name="automationStartedTask">بدأت أثناء الرد على الأتمتة «%1$s»</string>
+    <string name="automationStartedTaskUnnamed">بدأت أثناء الرد على أتمتة</string>
     <string name="automationStateCompleted">تمت</string>
     <string name="automationStateDraft">مسودة</string>
     <string name="automationStateEnabled">قيد التشغيل</string>
@@ -3698,6 +3700,7 @@
     <string name="mergeDirectionInvalidated">لم يعد التوجيه يسمح بدمج هذا الإصدار</string>
     <string name="mergeDirectionNone">لا ينطبق أي توجيه دائم على هذا الدمج.</string>
     <string name="mergeDirectionPermit">يسمح توجيهك %1$s بهذا الدمج.</string>
+    <string name="mergeDirectionReadingStopped">يغطي توجيهك %1$s هذا الدمج، لكن نموذج القرار لم يتمكن من قراءة تقييم للمخاطر في كلماته، لذلك يسألك هذا الدمج.</string>
     <string name="mergeDirectionSource">وفق توجيهك %1$s: «%2$s»</string>
     <string name="mergeDirectionStale">يتطلب هذا الدمج عرضًا جديدًا لأن الإصدار أو الموافقة عليه قد تغير.</string>
     <string name="mergeDirectionUnsure">لم يتمكن نموذج القرار من تحديد ما إذا كان هناك توجيه ينطبق على هذا الدمج.</string>
@@ -3713,6 +3716,7 @@
     <string name="mergeReadingAskNotAllLow">يترك التوجيه لك قرار التغيير ما لم تكن كل المخاطر منخفضة.</string>
     <string name="mergeReadingNoHigh">يدمج التوجيه التغيير فقط عندما لا يكون أي خطر عاليًا.</string>
     <string name="mergeReadingNone">لا يذكر التوجيه أي تقييم للمخاطر.</string>
+    <string name="mergeReadingUnclear">لم يتمكن نموذج القرار من قراءة تقييم للمخاطر في توجيهك %1$s («%2$s»). لن يُدمج شيء تلقائيًا وفقه حتى تتغير كلماته.</string>
     <string name="mergeRecheckAsk">%1$s، وعند إعادة قراءتها لهذا الإصدار يترك توجيهك %2$s قرار هذا الدمج لك</string>
     <string name="mergeRecheckDirectionAdded">أُضيف التوجيه %1$s</string>
     <string name="mergeRecheckDirectionChanged">تغيّر التوجيه %1$s</string>

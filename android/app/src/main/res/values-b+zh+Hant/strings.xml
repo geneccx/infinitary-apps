@@ -456,6 +456,8 @@
     </plurals>
     <string name="automationRunSkippedState">已略過</string>
     <string name="automationScreenedNote">未傳送給你的大副：判斷模型認為這些事件明顯不符合此自動化的「僅當」條件。</string>
+    <string name="automationStartedTask">在回應自動化「%1$s」時開始</string>
+    <string name="automationStartedTaskUnnamed">在回應自動化時開始</string>
     <string name="automationStateCompleted">已完成</string>
     <string name="automationStateDraft">草稿</string>
     <string name="automationStateEnabled">執行中</string>
@@ -3133,6 +3135,7 @@
     <string name="mergeDirectionInvalidated">這項指示不再允許合併此版本</string>
     <string name="mergeDirectionNone">沒有適用於這次合併的長期指示。</string>
     <string name="mergeDirectionPermit">你的指示 %1$s 允許此次合併。</string>
+    <string name="mergeDirectionReadingStopped">你的指示 %1$s 適用於這次合併，但決策模型無法從其文字中讀出風險評級，因此這次合併需要詢問你。</string>
     <string name="mergeDirectionSource">依據你的指示 %1$s：「%2$s」</string>
     <string name="mergeDirectionStale">版本或核准狀態已變更，需要重新提議合併。</string>
     <string name="mergeDirectionUnsure">決策模型無法確定是否有適用於這次合併的指示。</string>
@@ -3148,6 +3151,7 @@
     <string name="mergeReadingAskNotAllLow">根據指示，除非每項風險都為低，變更由你決定。</string>
     <string name="mergeReadingNoHigh">指示僅在沒有風險為高時合併變更。</string>
     <string name="mergeReadingNone">指示沒有提到風險評級。</string>
+    <string name="mergeReadingUnclear">決策模型無法從你的指示 %1$s（「%2$s」）中讀出風險評級。在其文字變更之前，不會依據它自動合併任何內容。</string>
     <string name="mergeRecheckAsk">%1$s，在此版本重新讀取後，根據你的指示 %2$s，這次合併由你決定</string>
     <string name="mergeRecheckDirectionAdded">新增了指示 %1$s</string>
     <string name="mergeRecheckDirectionChanged">指示 %1$s 已變更</string>

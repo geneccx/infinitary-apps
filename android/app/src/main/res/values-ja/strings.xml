@@ -456,6 +456,8 @@
     </plurals>
     <string name="automationRunSkippedState">スキップ</string>
     <string name="automationScreenedNote">一等航海士には送っていません。判断モデルが、これらのイベントはこの自動化の条件に明らかに当てはまらないと判断しました。</string>
+    <string name="automationStartedTask">自動化「%1$s」への対応中に開始</string>
+    <string name="automationStartedTaskUnnamed">自動化への対応中に開始</string>
     <string name="automationStateCompleted">完了</string>
     <string name="automationStateDraft">下書き</string>
     <string name="automationStateEnabled">実行中</string>
@@ -3133,6 +3135,7 @@
     <string name="mergeDirectionInvalidated">このバージョンのマージは指示で許可されなくなりました</string>
     <string name="mergeDirectionNone">このマージに該当する常設の指示はありません。</string>
     <string name="mergeDirectionPermit">指示 %1$s により、このマージは許可されています。</string>
+    <string name="mergeDirectionReadingStopped">指示 %1$s はこのマージに該当しますが、判断モデルがその文面からリスク評価を読み取れなかったため、このマージはあなたに確認します。</string>
     <string name="mergeDirectionSource">あなたの指示 %1$s に基づくマージ：「%2$s」</string>
     <string name="mergeDirectionStale">バージョンまたは承認状況が変わったため、マージをもう一度提案する必要があります。</string>
     <string name="mergeDirectionUnsure">判断モデルは、このマージに該当する指示があるか判断できませんでした。</string>
@@ -3148,6 +3151,7 @@
     <string name="mergeReadingAskNotAllLow">指示により、すべてのリスクが低でない変更はあなたが判断します。</string>
     <string name="mergeReadingNoHigh">指示は、高のリスクがないときだけ変更をマージします。</string>
     <string name="mergeReadingNone">指示はリスク評価を挙げていません。</string>
+    <string name="mergeReadingUnclear">判断モデルは指示 %1$s（「%2$s」）の文面からリスク評価を読み取れませんでした。文面が変わるまで、この指示による自動マージは行われません。</string>
     <string name="mergeRecheckAsk">%1$s。このバージョンで読み直したところ、指示 %2$s により、このマージはあなたが判断します</string>
     <string name="mergeRecheckDirectionAdded">指示 %1$s が追加されました</string>
     <string name="mergeRecheckDirectionChanged">指示 %1$s が変更されました</string>

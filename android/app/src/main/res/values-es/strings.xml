@@ -480,6 +480,8 @@
     </plurals>
     <string name="automationRunSkippedState">Omitido</string>
     <string name="automationScreenedNote">No se envió a tu primer oficial: el modelo de decisión leyó estos eventos como claramente fuera de la condición Solo si de esta automatización.</string>
+    <string name="automationStartedTask">Iniciada al responder a la automatización «%1$s»</string>
+    <string name="automationStartedTaskUnnamed">Iniciada al responder a una automatización</string>
     <string name="automationStateCompleted">Hecha</string>
     <string name="automationStateDraft">Borrador</string>
     <string name="automationStateEnabled">En ejecución</string>
@@ -3359,6 +3361,7 @@
     <string name="mergeDirectionInvalidated">la directriz ya no permite fusionar esta versión</string>
     <string name="mergeDirectionNone">Ninguna directriz permanente cubre esta fusión.</string>
     <string name="mergeDirectionPermit">Tu directriz %1$s permite esta fusión.</string>
+    <string name="mergeDirectionReadingStopped">Tu directriz %1$s cubriría esta fusión, pero el modelo de decisión no pudo leer en sus palabras una calificación de riesgo, así que esta fusión te pregunta.</string>
     <string name="mergeDirectionSource">Según tu directriz %1$s: «%2$s»</string>
     <string name="mergeDirectionStale">Esta fusión necesita una nueva propuesta porque cambió la versión o su aprobación.</string>
     <string name="mergeDirectionUnsure">El modelo de decisión no pudo determinar si alguna directriz cubre esta fusión.</string>
@@ -3374,6 +3377,7 @@
     <string name="mergeReadingAskNotAllLow">Una directriz te reserva un cambio salvo que todos los riesgos sean bajos.</string>
     <string name="mergeReadingNoHigh">Una directriz fusiona un cambio solo cuando ningún riesgo es alto.</string>
     <string name="mergeReadingNone">Una directriz no nombra ninguna valoración de riesgo.</string>
+    <string name="mergeReadingUnclear">El modelo de decisión no pudo leer en tu directriz %1$s («%2$s») una calificación de riesgo. Nada se fusiona solo según ella hasta que cambien sus palabras.</string>
     <string name="mergeRecheckAsk">%1$s, y al volver a leerlas en esta versión, la directriz %2$s te reserva esta fusión</string>
     <string name="mergeRecheckDirectionAdded">se añadió la directriz %1$s</string>
     <string name="mergeRecheckDirectionChanged">cambió la directriz %1$s</string>

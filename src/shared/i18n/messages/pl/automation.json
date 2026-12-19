@@ -52,6 +52,8 @@
   },
   "automationRunSkippedState": "Pominięto",
   "automationScreenedNote": "Nie wysłano do twojego pierwszego oficera: model decyzji uznał, że te zdarzenia wyraźnie nie spełniają warunku „Tylko jeśli” tej automatyzacji.",
+  "automationStartedTask": "Rozpoczęte w odpowiedzi na automatyzację „{name}”",
+  "automationStartedTaskUnnamed": "Rozpoczęte w odpowiedzi na automatyzację",
   "automationStateCompleted": "Zakończona",
   "automationStateDraft": "Wersja robocza",
   "automationStateEnabled": "Działa",

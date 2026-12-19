@@ -417,6 +417,8 @@
 "automationRunFound" = "Encontrado: %1$@";
 "automationRunSkippedState" = "Omitido";
 "automationScreenedNote" = "No se envió a tu primer oficial: el modelo de decisión leyó estos eventos como claramente fuera de la condición Solo si de esta automatización.";
+"automationStartedTask" = "Iniciada al responder a la automatización «%1$@»";
+"automationStartedTaskUnnamed" = "Iniciada al responder a una automatización";
 "automationStateCompleted" = "Hecha";
 "automationStateDraft" = "Borrador";
 "automationStateEnabled" = "En ejecución";
@@ -2791,6 +2793,7 @@
 "mergeDirectionInvalidated" = "la directriz ya no permite fusionar esta versión";
 "mergeDirectionNone" = "Ninguna directriz permanente cubre esta fusión.";
 "mergeDirectionPermit" = "Tu directriz %1$@ permite esta fusión.";
+"mergeDirectionReadingStopped" = "Tu directriz %1$@ cubriría esta fusión, pero el modelo de decisión no pudo leer en sus palabras una calificación de riesgo, así que esta fusión te pregunta.";
 "mergeDirectionSource" = "Según tu directriz %1$@: «%2$@»";
 "mergeDirectionStale" = "Esta fusión necesita una nueva propuesta porque cambió la versión o su aprobación.";
 "mergeDirectionUnsure" = "El modelo de decisión no pudo determinar si alguna directriz cubre esta fusión.";
@@ -2806,6 +2809,7 @@
 "mergeReadingAskNotAllLow" = "Una directriz te reserva un cambio salvo que todos los riesgos sean bajos.";
 "mergeReadingNoHigh" = "Una directriz fusiona un cambio solo cuando ningún riesgo es alto.";
 "mergeReadingNone" = "Una directriz no nombra ninguna valoración de riesgo.";
+"mergeReadingUnclear" = "El modelo de decisión no pudo leer en tu directriz %1$@ («%2$@») una calificación de riesgo. Nada se fusiona solo según ella hasta que cambien sus palabras.";
 "mergeRecheckAsk" = "%1$@, y al volver a leerlas en esta versión, la directriz %2$@ te reserva esta fusión";
 "mergeRecheckDirectionAdded" = "se añadió la directriz %1$@";
 "mergeRecheckDirectionChanged" = "cambió la directriz %1$@";

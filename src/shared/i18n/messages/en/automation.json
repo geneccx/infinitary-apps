@@ -44,6 +44,8 @@
   },
   "automationRunSkippedState": "Skipped",
   "automationScreenedNote": "Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.",
+  "automationStartedTask": "Started while answering the automation “{name}”",
+  "automationStartedTaskUnnamed": "Started while answering an automation",
   "automationStateCompleted": "Done",
   "automationStateDraft": "Draft",
   "automationStateEnabled": "Running",

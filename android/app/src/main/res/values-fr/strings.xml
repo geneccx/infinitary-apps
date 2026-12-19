@@ -480,6 +480,8 @@
     </plurals>
     <string name="automationRunSkippedState">Ignoré</string>
     <string name="automationScreenedNote">Non envoyé à votre second : le modèle de décision a lu ces événements comme ne remplissant clairement pas la condition Seulement si de cette automatisation.</string>
+    <string name="automationStartedTask">Démarrée en répondant à l’automatisation « %1$s »</string>
+    <string name="automationStartedTaskUnnamed">Démarrée en répondant à une automatisation</string>
     <string name="automationStateCompleted">Terminée</string>
     <string name="automationStateDraft">Brouillon</string>
     <string name="automationStateEnabled">Active</string>
@@ -3359,6 +3361,7 @@
     <string name="mergeDirectionInvalidated">la directive n’autorise plus la fusion de cette version</string>
     <string name="mergeDirectionNone">Aucune directive permanente ne couvre cette fusion.</string>
     <string name="mergeDirectionPermit">Votre directive %1$s autorise cette fusion.</string>
+    <string name="mergeDirectionReadingStopped">Votre directive %1$s couvrirait cette fusion, mais le modèle de décision n’a pas pu lire dans ses mots une note de risque : cette fusion vous est donc demandée.</string>
     <string name="mergeDirectionSource">Selon votre directive %1$s : « %2$s »</string>
     <string name="mergeDirectionStale">Cette fusion nécessite une nouvelle proposition, car la version ou son approbation a changé.</string>
     <string name="mergeDirectionUnsure">Le modèle de décision n’a pas pu déterminer si une directive couvre cette fusion.</string>
@@ -3374,6 +3377,7 @@
     <string name="mergeReadingAskNotAllLow">Une directive vous réserve une modification sauf si chaque risque est faible.</string>
     <string name="mergeReadingNoHigh">Une directive fusionne une modification seulement si aucun risque n\'est élevé.</string>
     <string name="mergeReadingNone">Une directive ne nomme aucune évaluation de risque.</string>
+    <string name="mergeReadingUnclear">Le modèle de décision n’a pas pu lire dans votre directive %1$s (« %2$s ») une note de risque. Rien ne fusionne seul selon elle tant que ses mots ne changent pas.</string>
     <string name="mergeRecheckAsk">%1$s, et à la relecture de cette version, votre directive %2$s vous réserve cette fusion</string>
     <string name="mergeRecheckDirectionAdded">la directive %1$s a été ajoutée</string>
     <string name="mergeRecheckDirectionChanged">la directive %1$s a changé</string>

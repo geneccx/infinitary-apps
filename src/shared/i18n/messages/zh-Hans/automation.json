@@ -40,6 +40,8 @@
   },
   "automationRunSkippedState": "已跳过",
   "automationScreenedNote": "未发送给你的大副：决定模型认为这些事件明显不符合此自动化的“仅当”条件。",
+  "automationStartedTask": "在响应自动化“{name}”时开始",
+  "automationStartedTaskUnnamed": "在响应自动化时开始",
   "automationStateCompleted": "已完成",
   "automationStateDraft": "草稿",
   "automationStateEnabled": "运行中",

@@ -417,6 +417,8 @@
 "automationRunFound" = "Znaleziono: %1$@";
 "automationRunSkippedState" = "Pominięto";
 "automationScreenedNote" = "Nie wysłano do twojego pierwszego oficera: model decyzji uznał, że te zdarzenia wyraźnie nie spełniają warunku „Tylko jeśli” tej automatyzacji.";
+"automationStartedTask" = "Rozpoczęte w odpowiedzi na automatyzację „%1$@”";
+"automationStartedTaskUnnamed" = "Rozpoczęte w odpowiedzi na automatyzację";
 "automationStateCompleted" = "Zakończona";
 "automationStateDraft" = "Wersja robocza";
 "automationStateEnabled" = "Działa";
@@ -2791,6 +2793,7 @@
 "mergeDirectionInvalidated" = "wytyczna nie zatwierdza już tej wersji";
 "mergeDirectionNone" = "Żadna stała wytyczna nie obejmuje tego scalenia.";
 "mergeDirectionPermit" = "Twoja wytyczna %1$@ pozwala na to scalenie.";
+"mergeDirectionReadingStopped" = "Twoja wytyczna %1$@ obejmowałaby to scalenie, ale model decyzji nie odczytał z jej słów oceny ryzyka, więc to scalenie pyta ciebie.";
 "mergeDirectionSource" = "Zgodnie z twoją wytyczną %1$@: „%2$@”";
 "mergeDirectionStale" = "To scalenie wymaga nowej propozycji, bo zmieniła się wersja albo jej zatwierdzenie.";
 "mergeDirectionUnsure" = "Modelowi decyzji nie udało się ustalić, czy jakaś wytyczna obejmuje to scalenie.";
@@ -2806,6 +2809,7 @@
 "mergeReadingAskNotAllLow" = "Wytyczna zostawia tobie zmianę, chyba że każde ryzyko jest niskie.";
 "mergeReadingNoHigh" = "Wytyczna scala zmianę tylko wtedy, gdy żadne ryzyko nie jest wysokie.";
 "mergeReadingNone" = "Wytyczna nie wymienia żadnej oceny ryzyka.";
+"mergeReadingUnclear" = "Model decyzji nie odczytał z twojej wytycznej %1$@ („%2$@”) oceny ryzyka. Nic nie scala się samo według niej, dopóki jej słowa się nie zmienią.";
 "mergeRecheckAsk" = "%1$@, a po ponownym odczytaniu tej wersji wytyczna %2$@ zostawia to scalenie tobie";
 "mergeRecheckDirectionAdded" = "dodano wytyczną %1$@";
 "mergeRecheckDirectionChanged" = "zmieniła się wytyczna %1$@";

@@ -468,6 +468,8 @@
     </plurals>
     <string name="automationRunSkippedState">Skipped</string>
     <string name="automationScreenedNote">Not sent to your first mate: the decision model read these events as plainly not meeting this automation\'s Only if condition.</string>
+    <string name="automationStartedTask">Started while answering the automation “%1$s”</string>
+    <string name="automationStartedTaskUnnamed">Started while answering an automation</string>
     <string name="automationStateCompleted">Done</string>
     <string name="automationStateDraft">Draft</string>
     <string name="automationStateEnabled">Running</string>
@@ -3246,6 +3248,7 @@
     <string name="mergeDirectionInvalidated">the direction no longer approves this version</string>
     <string name="mergeDirectionNone">No standing direction covers this merge.</string>
     <string name="mergeDirectionPermit">Your direction %1$s permits this merge.</string>
+    <string name="mergeDirectionReadingStopped">Your direction %1$s would cover this merge, but the decision model could not read its words for a risk rating, so this merge asks you.</string>
     <string name="mergeDirectionSource">Under your direction %1$s: “%2$s”</string>
     <string name="mergeDirectionStale">This merge needs a new offer because the version or its approval changed.</string>
     <string name="mergeDirectionUnsure">The decision model could not tell whether a direction covers this merge.</string>
@@ -3261,6 +3264,7 @@
     <string name="mergeReadingAskNotAllLow">A direction leaves a change to you unless every risk is rated low.</string>
     <string name="mergeReadingNoHigh">A direction merges a change only when no risk is rated high.</string>
     <string name="mergeReadingNone">A direction names no risk rating.</string>
+    <string name="mergeReadingUnclear">The decision model could not read your direction %1$s (“%2$s”) for a risk rating. Nothing merges on its own under it until its words change.</string>
     <string name="mergeRecheckAsk">%1$s, and read again at this version, direction %2$s leaves this merge to you</string>
     <string name="mergeRecheckDirectionAdded">direction %1$s was added</string>
     <string name="mergeRecheckDirectionChanged">direction %1$s changed</string>

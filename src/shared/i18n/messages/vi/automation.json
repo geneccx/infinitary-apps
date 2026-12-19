@@ -40,6 +40,8 @@
   },
   "automationRunSkippedState": "Đã bỏ qua",
   "automationScreenedNote": "Không gửi đến thuyền phó của bạn: mô hình quyết định nhận thấy các sự kiện này rõ ràng không đáp ứng điều kiện Chỉ khi của tự động hóa này.",
+  "automationStartedTask": "Bắt đầu khi trả lời tự động hóa “{name}”",
+  "automationStartedTaskUnnamed": "Bắt đầu khi trả lời một tự động hóa",
   "automationStateCompleted": "Xong",
   "automationStateDraft": "Bản nháp",
   "automationStateEnabled": "Đang chạy",
