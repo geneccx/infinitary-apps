@@ -264,7 +264,10 @@ export type ConnectionOptions = {
    * zero keeps it to one piece.
    */
   aheadTrips?: number;
-  /** A device with more than this waiting to be sent is cut, and catches up when it returns. */
+  /**
+   * A device with more than this waiting to be sent, answers to its own
+   * requests left out, is cut, and catches up when it returns.
+   */
   maxBufferedBytes?: number;
   /** Where the connection says it could not listen. */
   onProblem?: (text: string) => void;

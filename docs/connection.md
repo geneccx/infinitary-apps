@@ -361,14 +361,14 @@ Every build of the app lists every change of its own (`homeLink.ts`), so it read
 The kernel's send buffer and anything between the home and the device read eagerly, so the socket's own `bufferedAmount` says nothing about what a device has received; only its answers do.
 `behind` counts what waits in the outbox and in the socket together, except the answers to the device's own requests that wait in the outbox (`Outbox.waitingAnswers`).
 Cutting a device for those only has it ask them again: a window reads everything again on each welcome while nothing is paired, since the home keeps no journal then, and on a long record its reload asks the whole board, over 20 MB, several times at once, so counting those answers would cut it again at each reload.
-Pushes still count, so a device that stops reading what the home pushes is still cut as behind, and the heartbeat cuts one that goes silent.
+Pushes, live frames and orders still count, so a device that stops reading what the home sends it unasked is still cut as behind, and the heartbeat cuts one that goes silent.
 Each cut as behind or silent is one line in the home's log, `[connection] cut ...` (`onProblem`), naming the local door's client or the connection's role and device kind, and for behind what waited in the socket and in the outbox, by kind: answers, pushes, live frames and the rest.
 A computer's link logs each close of a connection the home had welcomed, `[home-link] connection N closed after S s: ...`, naming why it closed it itself or what the home's close code means, and how many requests in flight it refused.
 An order the home asks a computer that runs work waits its turn outside the outbox until nothing waits in it (`Outbox.whenClear`), in the order asked, and only then is checked against `behind` and sent.
 Each order that carries a piece of a file - a source file, a seeded workspace, an artifact - carries up to 4 MiB of it, about 5.6 MB as text, and many tasks may each send one at once.
 Only one order waits in the outbox, so what waits never passes one order and the window, which stay under the limit together.
 An order may still be larger than half the limit, up to a whole frame: the personal set travels whole in one order (`docs/personal-resources.md`), about 42 MiB of text for a set of 31 MiB.
-So `behind` counts the order waiting in the outbox (`Outbox.waitingOrder`) for at most the half the window leaves it; the home holds that order whole either way, and an answer or push sent behind it is counted in full.
+So `behind` counts the order waiting in the outbox (`Outbox.waitingOrder`) for at most the half the window leaves it; the home holds that order whole either way, and a push or live frame sent behind it is counted in full.
 A computer that stops reading is cut: by the heartbeat when it sends nothing either, and otherwise by its own link once nothing reaches it.
 
 ## Where a device dials

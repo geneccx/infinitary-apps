@@ -405,8 +405,9 @@ describe("pacing and liveness", () => {
     await device.close();
   });
 
-  // Answers count for nothing toward the limit, so a device is cut as behind only on pushes. This heartbeat is
-  // too slow to cut it first; past the half the pacing lets go ahead, the pushes wait in its outbox.
+  // Answers count for nothing toward the limit, so a device is cut as behind only on what the home sends it
+  // unasked, such as these pushes. This heartbeat is too slow to cut it first; past the half the pacing lets go
+  // ahead, the pushes wait in its outbox.
   it("cuts a device as behind on pushes it does not read, naming what waited", async () => {
     const problems: string[] = [];
     const at = await home({

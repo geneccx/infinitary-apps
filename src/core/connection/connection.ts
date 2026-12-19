@@ -1425,8 +1425,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
    * be a whole frame, past the limit, as the personal set is. Answers to its own
    * requests waiting here count for nothing: a cut only has it ask them again,
    * so a view that reads everything again on each reconnect, as a window on a
-   * long record does, would be cut over and over. Pushes still count, and the
-   * heartbeat still cuts a device that goes silent.
+   * long record does, would be cut over and over. Pushes, live frames and
+   * orders still count, and the heartbeat still cuts a device that goes silent.
    */
   function behind(client: Client): boolean {
     const order = client.out.waitingOrder;
