@@ -234,12 +234,18 @@ It proves the facts and wording served, not a model's subsequent judgment, and u
 
 ## Before a change merges
 
-The freeze journey (`tests/e2e/main-thread-freeze.spec.ts`, INF-2061's plan, built as INF-2068) runs the actual app with the recorder on, on a record the captain's size: 287,538 task events, 7,847 tasks and 33 open messages in 13 chains, each a reading of the captain's own record (`tests/e2e/captainSizedRecord.ts`).
-INF-3896's reading adds what a record with none of it never made slow: the closed tasks' goals, 6,449 answered cards with the offers that carry their words, a board of 1,701 rows holding a week of closed work with its change stories, live validation and CI repair records, nine open cards naming earlier work, and a heaviest task record of 248 offers.
-INF-4224's reading adds what makes each task heavier to read: the work shape a started task carries, delivery evidence on 6,030 tasks, 1,727 required-action offers, the 67 tasks the captain's required actions filed, and 4,032 links.
-Its column sizes add the words each task holds: every task's brief, the closed tasks' final reports and the words in the delivery evidence.
-Only counts and sizes come from the captain's record; every word is made in the seed.
-It drives the work that repeats: first mate turns, which read the open messages before and after each, the task board, typing, and five minute passes with the answer-delivery sweep.
+The freeze journey (`tests/e2e/main-thread-freeze.spec.ts`, INF-2061's plan, built as INF-2068) runs the actual app with the recorder on, on a record the size and shape of the captain's own (`tests/e2e/captainSizedRecord.ts`), each count a reading of the captain's record.
+INF-15578's reading of a copy of that record sets its size: 21,205 tasks and 909,810 events; 1,487 live tasks, 79 of them started, 76 of those with a crewmate's folder and a working copy; 3,202 tasks that live work holds through what it was filed from, waits on, builds on, carries on or retries; 11,547 links, 2,932 of them between rows the board shows; 7,240 references; 30 projects; 40 open cards in a push of about 1 MB; and a board of 4,187 rows whose goals hold 7.9 MB and whose delivery facts hold 8.4 MB, four of them a step that runs in the captain's terminal.
+On a record of 7,847 tasks with 13 live, every place that reading timed ran 2 to 200 times faster than on the copy, so the journey met almost none of them as stalls.
+Earlier readings add the rest: 33 open messages in 13 chains, INF-3896's closed goals, 6,449 answered cards with the offers that carry their words, the change stories, live validation and CI repair records the board's closed rows keep, the earlier work the open cards name, and a heaviest task record of 248 offers.
+INF-4224's reading adds what makes each task heavier to read: the work shape a started task carries, delivery evidence on 6,030 tasks, 1,727 required-action offers and the 67 tasks the captain's required actions filed, and its column sizes add the words each task holds: every task's brief, the closed tasks' final reports and the words in the delivery evidence.
+Only counts and sizes come from the captain's record; every word is made in the seed, and every row goes through the stores the app writes with.
+The seed prints how long each of its parts took.
+
+Before the app opens the record, the journey times the places the app repeats at rest on it, each the app's own code wired as `services.ts` wires it (`tests/e2e/recordPlaces.ts`): machine ties against one machine's 3,471 open files, a board build and push after one write, the first mate's context, the ready sweep, the closed-task pass a close sets off, and a minute pass.
+It runs each place five times and prints the middle and longest run's processor time with what the place did, so a place that grows shows on every run before it reaches the line, and it fails when a place's middle run reaches the line.
+
+With the app open, the journey drives the work that repeats: first mate turns, which read the open messages before and after each, the task board, typing, and five minute passes with the answer-delivery sweep.
 It also starts a crewmate and waits for its first report, which comes after its first turn opened: every start-path stall the captain's record held ran in that stretch (INF-2297).
 It then starts nine crewmates from one first mate turn while the window takes typing, and finds their nine tasks with one board read per try, so the journey's own reads stay out of the stalls it grades.
 It then merges a local-only change whose story declares a required action, with the captain's click on its merge card: on the captain's record that close's step that files the action's task read every task and held the main thread 491 ms (INF-4224).

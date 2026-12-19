@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "captain-shaped-test-record",
+      "reason": "The freeze journey's test record grows to a long-running record's shape and the journey times the places the app repeats at rest on it before each release; only how the project is checked changes."
+    }
+  ]
+}
