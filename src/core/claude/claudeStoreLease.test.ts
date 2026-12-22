@@ -122,8 +122,9 @@ describe("the Claude store lease", () => {
   // renewalScheduling.test.ts; the same-tick claim and live-client lifetime
   // remain this owner's facts.
 
-  // INA2-10: a catalog read asks the attached client only while it holds
-  // the store; once it lets go, the read starts its own client again.
+  // Reported fault, a model check that answered busy: a catalog read asks
+  // the attached client only while it holds the store; once it lets go, the
+  // read starts its own client again.
   it("offers an attached client's model list only while its session holds the store", async () => {
     const dir = storeDir();
     const rows = [{ value: "opus", resolvedModel: "claude-opus-5-6", displayName: "Opus 5.6" }];

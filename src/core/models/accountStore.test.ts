@@ -87,7 +87,7 @@ describe("a Claude account's models keep their names", () => {
     );
   });
 
-  // INA2-10: Claude Code 2.1.356 serves Opus 5.6, and an account whose
+  // Reported fault: Claude Code 2.1.356 serves Opus 5.6, and an account whose
   // read never landed showed the shipped list without it.
   it("lists Claude Opus 5.6 before any read of the account's list lands", async () => {
     const store = await claudeStore();
@@ -312,7 +312,7 @@ describe("Check for new models on one account", () => {
     release();
   });
 
-  // INA2-10: the first mate's own Claude session held the store, so every
+  // Reported fault: the first mate's own Claude session held the store, so every
   // check it or the captain asked for answered busy and Opus 5.6 never
   // landed. The session's attached client answers instead of a second one.
   it("reads the list through the session that holds the store and answers checked", async () => {
