@@ -8,7 +8,7 @@ import {
   claudeServedModels,
   readClaudeModelCatalog,
 } from "../claude/claudeModelCatalog";
-import { tryExclusiveStoreTask } from "../claude/claudeStoreLease";
+import { sessionCatalog, tryExclusiveStoreTask } from "../claude/claudeStoreLease";
 import type { CatalogAccount, CatalogReader } from "./servedModels";
 
 /**
@@ -19,10 +19,12 @@ import type { CatalogAccount, CatalogReader } from "./servedModels";
  *
  * Claude: the installed client's own account-aware catalog
  * (`supportedModels()`), read in the account's own folder - never another
- * login's, which may serve another plan's models - under that folder's store lease as a one-shot that
- * DEFERS while a crewmate session holds the store - the same courtesy the
- * idle rejection request pays (claudeAuth.ts). A deferred read keeps what is in hand
- * and is retried on the next pass.
+ * login's, which may serve another plan's models - under that folder's store lease as a one-shot.
+ * While a session holds the store, no second client starts there - the same
+ * courtesy the idle rejection request pays (claudeAuth.ts): the read asks the
+ * session's own attached client instead (`sessionCatalog`), and DEFERS when
+ * no session offers one or its client does not answer. A deferred read keeps
+ * what is in hand and is retried on the next pass.
  */
 export function claudeListReader(options: {
   configDir: (account: CatalogAccount) => string;
@@ -45,20 +47,27 @@ export function claudeListReader(options: {
     });
   return async (account) => {
     const configDir = options.configDir(account);
-    const claimed = await tryExclusiveStoreTask(
-      configDir,
-      async (): Promise<
-        { ok: true; rows: ClaudeModelRow[]; version?: string } | { ok: false; error: string }
-      > => {
-        try {
-          return { ok: true, rows: await read(configDir), version: await version() };
-        } catch (caught) {
-          return { ok: false, error: caught instanceof Error ? caught.message : String(caught) };
-        }
-      },
-    );
-    if (!claimed.ran) return { status: "deferred" };
-    const outcome = claimed.value;
+    type Outcome =
+      | { ok: true; rows: ClaudeModelRow[]; version?: string }
+      | { ok: false; error: string };
+    const claimed = await tryExclusiveStoreTask(configDir, async (): Promise<Outcome> => {
+      try {
+        return { ok: true, rows: await read(configDir), version: await version() };
+      } catch (caught) {
+        return { ok: false, error: caught instanceof Error ? caught.message : String(caught) };
+      }
+    });
+    let outcome: Outcome;
+    if (claimed.ran) outcome = claimed.value;
+    else {
+      const live = claimed.refusal === "session_active" ? sessionCatalog(configDir) : undefined;
+      if (!live) return { status: "deferred" };
+      // A client that holds the store but fails to answer told nothing about
+      // the account: the read stays deferred, never a failure of the list.
+      const rows = await live().catch(() => undefined);
+      if (!rows) return { status: "deferred" };
+      outcome = { ok: true, rows, version: await version().catch(() => undefined) };
+    }
     if (!outcome.ok) {
       if (outcome.error === CLAUDE_CLIENT_MISSING_TEXT)
         return { status: "failed", reason: "no_client" };

@@ -82,7 +82,7 @@ import {
 } from "./claudeSessionOptions";
 import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord";
 import { folderToRestore, lastRecordedFolder, shellFolderRestore } from "./claudeShellFolder";
-import { acquireSessionLease } from "./claudeStoreLease";
+import { acquireSessionLease, offerSessionCatalog } from "./claudeStoreLease";
 import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
 import { claudeCodingReasoning, claudeReasoningCapabilities } from "./reasoning";
 
@@ -886,6 +886,15 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.calls = calls;
     if (this.spec.builtins === "coding")
       this.emit({ type: "background_work_changed", count: undefined });
+    // The store's model-list read asks this client while it holds the store
+    // and is not closing, and stops asking before the store is handed back.
+    const withdrawCatalog = offerSessionCatalog(
+      configDirFor(this.deps, this.config.accountId),
+      () =>
+        connection.closing
+          ? Promise.reject(new Error("the client is closing"))
+          : query.supportedModels(),
+    );
     const connection: Connection = {
       fileEventsGeneration,
       sessionId: this.id,
@@ -894,7 +903,10 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       effort: this.spec.thinking.quick ? "off" : this.spec.thinking.level,
       closing: false,
       done: Promise.resolve(),
-      release,
+      release: () => {
+        withdrawCatalog();
+        release();
+      },
       ...(costReports ? { costReports } : {}),
     };
     this.connection = connection;

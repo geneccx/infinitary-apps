@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-opus-5-6-and-check-while-busy",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Claude Opus 5.6 is listed, and checking for new Claude models works while Claude is working",
+      "body": "A Claude subscription now lists Claude Opus 5.6, even before Infinitary has read the account's own list. Check for new models on a Claude account also works while your first mate or a crewmate is using that account, asking the Claude session already running instead of answering that the account is busy.",
+      "noPicture": "The change adds one model row and turns a Busy answer into Checked just now; the views themselves look as they did.",
+      "noDocsSite": "The subscriptions page already describes Check for new models without naming when it answers busy, and names no Claude model list.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

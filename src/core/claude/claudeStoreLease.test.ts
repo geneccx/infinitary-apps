@@ -1,11 +1,9 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
-  scriptedClaudeFactory,
-  scriptedClaudeQuery,
+  idleCrewmateOn as crewmateOn,
   scriptedRecordsFlushed,
 } from "../../../tests/helpers/scriptedClaudeQuery";
 import { ClaudeAuthBackend } from "./claudeAuth";
@@ -14,6 +12,7 @@ import {
   hasActiveSession,
   resetStoreLeasesForTest,
   runExclusiveStoreTask,
+  sessionCatalog,
   tryExclusiveStoreTask,
 } from "./claudeStoreLease";
 
@@ -33,43 +32,6 @@ function storeDir(): string {
   const dir = scratchDir("infinitary-lease-");
   writeFileSync(join(dir, ".credentials.json"), credentialJson("stale", 1000));
   return dir;
-}
-
-/**
- * A crewmate session on a store, opened the way its owner opens one, over a
- * client that answers each prompt in one turn and then stays attached, idle.
- * `spawned` hears each client start.
- */
-function crewmateOn(dir: string, owner: string, spawned: () => void = () => {}) {
-  const { factory } = scriptedClaudeQuery({
-    onInput: (message, emit) => {
-      emit({ type: "system", subtype: "session_state_changed", state: "running" });
-      emit({ type: "user", isReplay: true, uuid: message.uuid, message: message.message });
-      emit({
-        type: "result",
-        subtype: "success",
-        is_error: false,
-        result: "done",
-        total_cost_usd: 0,
-        modelUsage: {},
-      });
-      emit({ type: "system", subtype: "session_state_changed", state: "idle" });
-    },
-  });
-  return scriptedClaudeFactory({
-    configDir: dir,
-    query: (params) => {
-      spawned();
-      return factory(params);
-    },
-  }).open(
-    codingSpec({
-      binding: { backend: "claude", accountId: "acct_claude" },
-      cwd: "/tmp/worktree",
-      owner,
-      instructions: "crew",
-    }),
-  );
 }
 
 describe("the Claude store lease", () => {
@@ -159,6 +121,21 @@ describe("the Claude store lease", () => {
   // while a login owns the slot is exercised through the quota sensor in
   // renewalScheduling.test.ts; the same-tick claim and live-client lifetime
   // remain this owner's facts.
+
+  // INA2-10: a catalog read asks the attached client only while it holds
+  // the store; once it lets go, the read starts its own client again.
+  it("offers an attached client's model list only while its session holds the store", async () => {
+    const dir = storeDir();
+    const rows = [{ value: "opus", resolvedModel: "claude-opus-5-6", displayName: "Opus 5.6" }];
+    const session = await crewmateOn(dir, "task-3", undefined, rows);
+    expect(sessionCatalog(dir)).toBeUndefined();
+    await session.prompt("go");
+    await expect(sessionCatalog(dir)?.()).resolves.toEqual(rows);
+    session.dispose();
+    await session.closed();
+    expect(hasActiveSession(dir)).toBe(false);
+    expect(sessionCatalog(dir)).toBeUndefined();
+  });
 
   it("refuses a one-shot task while a session holds the store, by session and not by guess", async () => {
     const dir = storeDir();

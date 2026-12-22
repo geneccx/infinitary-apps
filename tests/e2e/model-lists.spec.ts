@@ -56,10 +56,12 @@ const MEDIUM_STARTER = claudeStarter("medium");
 
 type Row = { value: string; displayName: string };
 
-// The approved Fable 5.2 update follows the installed 2.1.321 client's listing.
+// The approved Fable 5.2 update follows the installed 2.1.321 client's
+// listing, and Opus 5.6 the 2.1.356 client's.
 const CLAUDE_CURRENT: Row[] = [
   { value: "claude-fable-5-2", displayName: "Fable 5.2" },
   { value: "claude-fable-5-1", displayName: "Fable 5.1" },
+  { value: "claude-opus-5-6", displayName: "Opus 5.6" },
   { value: "claude-opus-5-5", displayName: "Opus 5.5" },
   { value: "claude-sonnet-5-5", displayName: "Sonnet 5.5" },
   { value: "claude-haiku-5-5", displayName: "Haiku 5.5" },
@@ -196,8 +198,8 @@ test("a Claude account read at runtime: the newest generations, a kept model tha
           .locator('[data-slot-group="off"]')
           .getByRole("button", { name: "Claude Sonnet 5.6", exact: true }),
       ).toBeVisible({ timeout: 25_000 });
-      // Five rows for fourteen served ids: each family's newest, plus the
-      // Sonnet 5.5 starter it has not replaced yet.
+      // Six rows for fifteen served ids: each family's newest, plus the
+      // Opus 5.5 and Sonnet 5.5 starters they have not replaced yet.
       expect(await claudeRows(app.page)).toEqual(
         [...SHIPPED_ROWS, rowKey("claude-sonnet-5-6")].sort(),
       );

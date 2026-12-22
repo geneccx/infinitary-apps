@@ -2,6 +2,7 @@ import type { ClaudeQueryFactory, ClaudeSessionDeps } from "../../src/core/claud
 import { createClaudeSessionFactory } from "../../src/core/claude/session";
 import type { SessionFactory } from "../../src/core/session/session";
 import { SessionRecordStore } from "../../src/core/storage/sessionRecordStore";
+import { codingSpec } from "./codingSession";
 
 /** The SDK's own types, read off the session's factory (the SDK stays behind its seam). */
 type Options = Parameters<ClaudeQueryFactory>[0]["options"];
@@ -24,6 +25,8 @@ export type ClaudeScript = {
   onInterrupt?: (emit: (message: unknown) => void) => void;
   /** A client that keeps running after its input ends (one that stopped answering). */
   ignoresEndOfInput?: boolean;
+  /** The account's model list the client answers `supportedModels()` with. */
+  models?: unknown[];
 };
 
 export type ScriptedAttachment = {
@@ -114,6 +117,10 @@ export function scriptedClaudeQuery(script: ClaudeScript): {
         script.onInterrupt?.(emit);
         return undefined;
       },
+      supportedModels: async () => {
+        if (!script.models) throw new Error("this scripted client lists no models");
+        return script.models;
+      },
       applyFlagSettings: async (settings: unknown) => {
         flagSettings.push(settings);
       },
@@ -183,4 +190,48 @@ export function scriptedClaudeFactory(
     },
     ...deps,
   });
+}
+
+/**
+ * A crewmate session on a store, opened the way its owner opens one, over a
+ * client that answers each prompt in one turn and then stays attached, idle.
+ * `spawned` hears each client start; `models` is the list its client gives
+ * `supportedModels()`.
+ */
+export function idleCrewmateOn(
+  dir: string,
+  owner: string,
+  spawned: () => void = () => {},
+  models?: unknown[],
+) {
+  const { factory } = scriptedClaudeQuery({
+    onInput: (message, emit) => {
+      emit({ type: "system", subtype: "session_state_changed", state: "running" });
+      emit({ type: "user", isReplay: true, uuid: message.uuid, message: message.message });
+      emit({
+        type: "result",
+        subtype: "success",
+        is_error: false,
+        result: "done",
+        total_cost_usd: 0,
+        modelUsage: {},
+      });
+      emit({ type: "system", subtype: "session_state_changed", state: "idle" });
+    },
+    ...(models ? { models } : {}),
+  });
+  return scriptedClaudeFactory({
+    configDir: dir,
+    query: (params) => {
+      spawned();
+      return factory(params);
+    },
+  }).open(
+    codingSpec({
+      binding: { backend: "claude", accountId: "acct_claude" },
+      cwd: "/tmp/worktree",
+      owner,
+      instructions: "crew",
+    }),
+  );
 }

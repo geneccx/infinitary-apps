@@ -5,6 +5,7 @@ import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { idleCrewmateOn, scriptedRecordsFlushed } from "../../../tests/helpers/scriptedClaudeQuery";
 import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
 import { CLAUDE_HAIKU_CATALOG_VERSION, type ClaudeModelRow } from "../claude/claudeModelCatalog";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
@@ -22,6 +23,7 @@ import { createAccountStore, SETTINGS_READ_GAP_TICKS } from "./accountStore";
  */
 
 afterEach(() => resetStoreLeasesForTest());
+afterEach(scriptedRecordsFlushed);
 
 /** A Claude credential that reads healthy, with no keychain and no client. */
 const claudeCredential: AccountBackend = {
@@ -83,6 +85,13 @@ describe("a Claude account's models keep their names", () => {
     expect(servedNames(store)).toEqual(
       CLAUDE_MODELS.map((model) => ({ id: model.id, name: model.name })),
     );
+  });
+
+  // INA2-10: Claude Code 2.1.356 serves Opus 5.6, and an account whose
+  // read never landed showed the shipped list without it.
+  it("lists Claude Opus 5.6 before any read of the account's list lands", async () => {
+    const store = await claudeStore();
+    expect(servedNames(store)).toContainEqual({ id: "claude-opus-5-6", name: "Claude Opus 5.6" });
   });
 
   it("names each model the client's catalog served, older generations included", async () => {
@@ -301,6 +310,31 @@ describe("Check for new models on one account", () => {
     expect((await store.checkAccount(store.accountId)).outcome).toBe("busy");
     expect(store.client.reads).toHaveLength(0);
     release();
+  });
+
+  // INA2-10: the first mate's own Claude session held the store, so every
+  // check it or the captain asked for answered busy and Opus 5.6 never
+  // landed. The session's attached client answers instead of a second one.
+  it("reads the list through the session that holds the store and answers checked", async () => {
+    const store = await countedClaudeStore();
+    const OPUS_5_6: ClaudeModelRow = {
+      value: "claude-opus-5-6",
+      resolvedModel: "claude-opus-5-6",
+      displayName: "Opus 5.6",
+    };
+    const session = await idleCrewmateOn(store.configDir, "task-1", undefined, [
+      OPUS_5_6,
+      ...CLIENT_ROWS,
+    ]);
+    try {
+      await session.prompt("go");
+      expect((await store.checkAccount(store.accountId)).outcome).toBe("checked");
+      expect(store.client.reads).toHaveLength(0);
+      expect(store.servedIds()).toContain("claude-opus-5-6");
+    } finally {
+      session.dispose();
+      await session.closed();
+    }
   });
 
   it("names a missing client, and any other failure as failed", async () => {

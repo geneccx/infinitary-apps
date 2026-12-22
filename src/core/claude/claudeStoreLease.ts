@@ -8,10 +8,14 @@
  * queue behind the slot or a live session.
  */
 
+import type { ClaudeModelRow } from "./claudeModelCatalog";
+
 type LeaseState = {
   /** Live client sessions holding the store open. */
   readers: number;
   mirrors: Set<() => Promise<void>>;
+  /** Attached clients' own model lists, asked of a client already holding the store. */
+  catalogs: Set<() => Promise<ClaudeModelRow[]>>;
   /** A one-shot store task is running right now. */
   writer: boolean;
   /** Resolvers waiting for the current writer to finish. */
@@ -23,7 +27,7 @@ const leases = new Map<string, LeaseState>();
 function stateFor(configDir: string): LeaseState {
   let state = leases.get(configDir);
   if (!state) {
-    state = { readers: 0, mirrors: new Set(), writer: false, waiting: [] };
+    state = { readers: 0, mirrors: new Set(), catalogs: new Set(), writer: false, waiting: [] };
     leases.set(configDir, state);
   }
   return state;
@@ -69,6 +73,30 @@ export async function acquireSessionLease(
 /** Save the live tails before logout can erase them, without waiting for a turn to end. */
 export async function mirrorBeforeLogout(configDir: string): Promise<void> {
   await Promise.all(Array.from(stateFor(configDir).mirrors, (mirror) => mirror()));
+}
+
+/**
+ * Offer an attached client's own model list (`Query.supportedModels()`) for
+ * as long as it holds the store. A catalog read that would otherwise defer
+ * behind that session asks this client instead of starting a second one, so
+ * the single-use refresh token is never in two clients' hands. Returns the
+ * withdrawal, which the session calls before it lets the store go.
+ */
+export function offerSessionCatalog(
+  configDir: string,
+  read: () => Promise<ClaudeModelRow[]>,
+): () => void {
+  const state = stateFor(configDir);
+  state.catalogs.add(read);
+  return () => {
+    state.catalogs.delete(read);
+  };
+}
+
+/** One attached client's model list on this store, if a live session offers one. */
+export function sessionCatalog(configDir: string): (() => Promise<ClaudeModelRow[]>) | undefined {
+  const catalogs = leases.get(configDir)?.catalogs;
+  return catalogs ? catalogs.values().next().value : undefined;
 }
 
 /** Whether a live client session currently holds this account's store. */
