@@ -87,8 +87,10 @@ describe("normalizing the client's catalog rows", () => {
  * (docs/claude-model-probe.md).
  */
 // Fable 5.2 row: the installed 2.1.321 client's live listing, verified for the catalog update.
+// Opus 5.6 row: the model the 2.1.356 client names (INA2-10).
 const RELISTED_ROWS: ClaudeModelRow[] = [
   { value: "claude-fable-5-2", resolvedModel: "claude-fable-5-2", displayName: "Fable 5.2" },
+  { value: "claude-opus-5-6", resolvedModel: "claude-opus-5-6", displayName: "Opus 5.6" },
   { value: "haiku", resolvedModel: "claude-haiku-5-5", displayName: "Haiku 5.5" },
   { value: "default", resolvedModel: "claude-opus-5-5", displayName: "Default (recommended)" },
   { value: "opus", resolvedModel: "claude-opus-5-5", displayName: "Opus 5.5" },
